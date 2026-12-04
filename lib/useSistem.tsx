@@ -2,15 +2,18 @@
 
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { Penyimpanan, penyimpananBrowser } from "./penyimpanan";
-import { bacaSesi, Sesi, simpanSesi } from "./demo";
-import { bacaD2 } from "./sistem";
-import { Pelanggan } from "./types";
+import { bacaSesi, Sesi, siapkanAdminAwal, simpanSesi } from "./demo";
+import { bacaD2, bacaD4 } from "./sistem";
+import { Admin, Pelanggan } from "./types";
 
 interface KonteksSistem {
   siap: boolean;
   st: Penyimpanan;
   sesi: Sesi;
+  /** Pelanggan yang sedang masuk (UC-08), dicocokkan ulang ke D2. */
   pelangganAktif: Pelanggan | null;
+  /** Owner/Admin yang sedang masuk (UC-09), dicocokkan ulang ke D4. */
+  adminAktif: Admin | null;
   setSesi: (s: Sesi) => void;
   /** Panggil setelah menulis data agar semua halaman membaca ulang. */
   segarkan: () => void;
@@ -26,8 +29,15 @@ export function PenyediaSistem({ children }: { children: ReactNode }) {
   const [sesi, setSesiState] = useState<Sesi>(null);
 
   useEffect(() => {
-    setSesiState(bacaSesi(st));
-    setSiap(true);
+    let batal = false;
+    siapkanAdminAwal(st)
+      .catch(() => { /* penyimpanan browser diblokir: halaman tetap jalan tanpa akun admin */ })
+      .finally(() => {
+        if (batal) return;
+        setSesiState(bacaSesi(st));
+        setSiap(true);
+      });
+    return () => { batal = true; };
   }, [st]);
 
   const segarkan = useCallback(() => {
@@ -49,8 +59,14 @@ export function PenyediaSistem({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [siap, sesi, st, versi]);
 
+  const adminAktif = useMemo(() => {
+    if (!siap || sesi?.peran !== "admin") return null;
+    return bacaD4(st).find((a) => a.id === sesi.idAdmin) ?? null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [siap, sesi, st, versi]);
+
   return (
-    <Konteks.Provider value={{ siap, st, sesi, pelangganAktif, setSesi, segarkan, versi }}>
+    <Konteks.Provider value={{ siap, st, sesi, pelangganAktif, adminAktif, setSesi, segarkan, versi }}>
       {children}
     </Konteks.Provider>
   );

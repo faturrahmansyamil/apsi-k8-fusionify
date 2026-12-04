@@ -1,19 +1,14 @@
 import type { Metadata } from "next";
 import { ReactNode } from "react";
-// Pengganti font feather dan duolingo-sans sesuai saran DESIGN.md (font aslinya tidak tersedia bebas).
-// Disimpan lokal lewat @fontsource (lisensi SIL OFL) supaya tidak bergantung koneksi ke Google Fonts.
-import "@fontsource/nunito/800.css";
-import "@fontsource/nunito/900.css";
-import "@fontsource/nunito-sans/500.css";
-import "@fontsource/nunito-sans/700.css";
 import "./globals.css";
 import { PenyediaSistem } from "@/lib/useSistem";
-import { Footer, Header } from "@/components/Kerangka";
-import { Animasi } from "@/components/Animasi";
+import { Kerangka } from "@/components/Kerangka";
+import segel from "@/aset/mark-128.webp";
 
 export const metadata: Metadata = {
   title: "Sistem Pendaftaran & Penanganan Kendala Fusionify",
   description: "Sistem Pendaftaran dan Penanganan Kendala Pelanggan PT Fusionify Digital Store, APSI Kelompok 8",
+  icons: { icon: segel.src },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -29,10 +24,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <PenyediaSistem>
-          <Header />
-          <main>{children}</main>
-          <Footer />
-          <Animasi />
+          <Kerangka>{children}</Kerangka>
         </PenyediaSistem>
       </body>
     </html>

@@ -9,9 +9,6 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@fontsource/nunito": "^5.3.0",
-    "@fontsource/nunito-sans": "^5.3.0",
-    "gsap": "3.15.1",
     "next": "^15.5.29",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

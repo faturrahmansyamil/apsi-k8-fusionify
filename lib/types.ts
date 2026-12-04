@@ -1,12 +1,20 @@
-// Struktur data mengikuti Subbagian 1 (Daftar Spesifikasi Data Store) di Laporan 5.
+// Struktur data mengikuti Subbagian 1 (Daftar Spesifikasi Data Store) di Laporan 5,
+// ditambah data login (UC-01 revisi, UC-08, UC-09) dan D4 Data Admin.
 
 export type StatusPendaftaran = "Menunggu Verifikasi" | "Terverifikasi" | "Ditolak";
 export type StatusLaporan = "Menunggu" | "Diproses" | "Selesai";
 
 export const SEMUA_STATUS_LAPORAN: StatusLaporan[] = ["Menunggu", "Diproses", "Selesai"];
 
+/** Password tidak pernah disimpan apa adanya: hanya hasil hash (PBKDF2) dan garamnya. */
+export interface DataLogin {
+  email: string;
+  hashPassword: string;
+  garam: string;
+}
+
 /** D1 – Data Pendaftaran */
-export interface Pendaftaran {
+export interface Pendaftaran extends DataLogin {
   id: string;
   namaToko: string;
   kontak: string;
@@ -18,8 +26,8 @@ export interface Pendaftaran {
   diperbaruiPada: string;
 }
 
-/** D2 – Data Pelanggan (hanya pendaftaran yang sudah Terverifikasi) */
-export interface Pelanggan {
+/** D2 – Data Pelanggan (hanya pendaftaran yang sudah Terverifikasi). Dipakai login pelanggan (UC-08). */
+export interface Pelanggan extends DataLogin {
   id: string;
   idPendaftaran: string;
   namaToko: string;
@@ -41,6 +49,13 @@ export interface LaporanKendala {
   catatan?: string;
   dibuatPada: string;
   diperbaruiPada: string;
+}
+
+/** D4 – Data Admin. Akun Owner/Admin dibuat langsung di sistem, tidak lewat UC-01. Dipakai login admin (UC-09). */
+export interface Admin extends DataLogin {
+  id: string;
+  nama: string;
+  dibuatPada: string;
 }
 
 /**

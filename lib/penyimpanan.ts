@@ -4,6 +4,7 @@ export const KUNCI = {
   D1: "D1_data_pendaftaran",
   D2: "D2_data_pelanggan",
   D3: "D3_data_laporan_kendala",
+  D4: "D4_data_admin",
   NOTIFIKASI: "simulasi_notifikasi",
   SESI: "simulasi_sesi",
   GANGGUAN: "simulasi_gangguan_koneksi",

@@ -2,123 +2,156 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ReactNode } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { useSistem } from "@/lib/useSistem";
+import { bacaD3, daftarLaporanPelanggan, daftarPendaftaranBaru } from "@/lib/sistem";
+import { Ikon } from "./Ikon";
+import { Logo } from "./Logo";
 import { TombolTema } from "./TombolTema";
 
-const MENU = {
-  admin: [
-    { href: "/admin/verifikasi", label: "Verifikasi Pendaftaran" },
-    { href: "/admin/dashboard", label: "Dashboard Kendala" },
-    { href: "/notifikasi", label: "Notifikasi" },
-  ],
+type Peran = "pelanggan" | "admin";
+
+// Menu tiap aktor terpisah (revisi asdos: halaman pelanggan dan Owner/Admin tidak boleh menyatu).
+const MENU: Record<Peran, { href: string; label: string; ikon: string; uc?: string }[]> = {
   pelanggan: [
-    { href: "/panduan", label: "Pusat Panduan" },
-    { href: "/laporan", label: "Laporan Kendala" },
-    { href: "/notifikasi", label: "Notifikasi" },
+    { href: "/pelanggan", label: "Beranda", ikon: "beranda" },
+    { href: "/pelanggan/panduan", label: "Pusat Panduan", ikon: "panduan", uc: "UC-03" },
+    { href: "/pelanggan/laporan", label: "Laporan Kendala", ikon: "laporan", uc: "UC-04" },
+    { href: "/pelanggan/riwayat", label: "Riwayat Laporan", ikon: "riwayat", uc: "UC-07" },
+    { href: "/pelanggan/notifikasi", label: "Notifikasi", ikon: "notifikasi" },
   ],
-  tamu: [{ href: "/daftar", label: "Daftar" }],
+  admin: [
+    { href: "/admin", label: "Beranda", ikon: "beranda" },
+    { href: "/admin/verifikasi", label: "Verifikasi Pendaftaran", ikon: "verifikasi", uc: "UC-02" },
+    { href: "/admin/dashboard", label: "Dashboard Kendala", ikon: "dasbor", uc: "UC-05, UC-06" },
+    { href: "/admin/notifikasi", label: "Log Notifikasi", ikon: "notifikasi" },
+  ],
 };
 
-export function Header() {
-  const { siap, sesi, pelangganAktif, setSesi } = useSistem();
-  const path = usePathname();
-  const router = useRouter();
-  const menu = !siap ? [] : sesi?.peran === "admin" ? MENU.admin : sesi?.peran === "pelanggan" ? MENU.pelanggan : MENU.tamu;
-  const namaPeran = sesi?.peran === "admin" ? "Owner/Admin" : sesi?.peran === "pelanggan" ? pelangganAktif?.namaToko ?? "Pelanggan" : null;
+const tanpaGaris = (p: string) => (p.length > 1 ? p.replace(/\/$/, "") : p);
 
+/** Memilih kerangka sesuai alamat: halaman masuk, aplikasi pelanggan, aplikasi admin, atau halaman publik. */
+export function Kerangka({ children }: { children: ReactNode }) {
+  const path = tanpaGaris(usePathname());
+  if (path === "/masuk" || path === "/admin/masuk") return <>{children}</>;
+  if (path.startsWith("/pelanggan")) return <KerangkaAplikasi peran="pelanggan" path={path}>{children}</KerangkaAplikasi>;
+  if (path.startsWith("/admin")) return <KerangkaAplikasi peran="admin" path={path}>{children}</KerangkaAplikasi>;
+  return <KerangkaPublik>{children}</KerangkaPublik>;
+}
+
+/** Halaman publik untuk tamu/pelanggan. Tidak ada tautan ke halaman Owner/Admin di sini. */
+function KerangkaPublik({ children }: { children: ReactNode }) {
+  const { siap, pelangganAktif } = useSistem();
   return (
-    <header className="atas">
-      <div className="isi">
-        <Link href="/" className="merek" aria-label="Sistem Pendaftaran & Penanganan Kendala Fusionify, beranda">
-          <small>Sistem Pendaftaran & Penanganan Kendala</small>
-          <b>Fusionify</b>
-        </Link>
-        <nav aria-label="Menu utama">
-          {menu.map((m) => (
-            <Link key={m.href} href={m.href} className={path === m.href ? "aktif" : undefined}>
-              {m.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="pengguna">
+    <div className="publik">
+      <nav className="nav-publik" aria-label="Menu utama">
+        <div className="isi">
+          <Link href="/" className="merek" aria-label="Beranda"><Logo lebar={140} /></Link>
+          <span className="spacer" />
           <TombolTema />
-          {siap && namaPeran && (
+          {siap && pelangganAktif ? (
+            <Link className="btn sm" href="/pelanggan">Beranda pelanggan</Link>
+          ) : (
             <>
-              <span className="chip-peran">{namaPeran}</span>
-              <button className="sekunder kecil-tombol" onClick={() => { setSesi(null); router.push("/"); }}>Keluar</button>
+              <Link className="btn ghost sm" href="/daftar">Daftar</Link>
+              <Link className="btn sm" href="/masuk">Masuk</Link>
             </>
           )}
         </div>
-      </div>
-    </header>
-  );
-}
-
-export function Footer() {
-  return (
-    <footer className="bawah">
-      <div className="isi">
-        <span>PT Fusionify Digital Store</span>
-        <span>Draft aplikasi · APSI Kelompok 8</span>
-      </div>
-    </footer>
-  );
-}
-
-/** Judul halaman yang seragam: label UC kecil di atas, judul, deskripsi opsional. */
-export function JudulHalaman({ uc, judul, deskripsi }: { uc: string; judul: string; deskripsi?: string }) {
-  return (
-    <div className="judul-halaman">
-      <div className="uc">{uc}</div>
-      <h1>{judul}</h1>
-      {deskripsi && <p>{deskripsi}</p>}
+      </nav>
+      <main className="isi-publik">{children}</main>
+      <footer className="kaki-publik">
+        <div className="isi">
+          <span>PT Fusionify Digital Store</span>
+          <span>Draft aplikasi · APSI Kelompok 8</span>
+        </div>
+      </footer>
     </div>
   );
 }
 
-/** Menahan halaman sampai peran yang sesuai masuk (simulasi login). */
-export function ButuhPeran({ peran, children }: { peran: "admin" | "pelanggan"; children: ReactNode }) {
-  const { siap, sesi, pelangganAktif } = useSistem();
-  if (!siap) return <p className="kecil">Memuat…</p>;
-  const cocok = peran === "admin" ? sesi?.peran === "admin" : sesi?.peran === "pelanggan" && !!pelangganAktif;
-  if (!cocok) {
+function KerangkaAplikasi({ peran, path, children }: { peran: Peran; path: string; children: ReactNode }) {
+  const { siap, st, pelangganAktif, adminAktif, setSesi, versi } = useSistem();
+  const router = useRouter();
+  const [laciBuka, setLaciBuka] = useState(false);
+  useEffect(() => setLaciBuka(false), [path]);
+
+  if (!siap) return <p className="kecil" style={{ padding: 24 }}>Memuat…</p>;
+
+  const masuk = peran === "admin" ? !!adminAktif : !!pelangganAktif;
+  if (!masuk) {
+    // Halaman aktor hanya bisa dibuka setelah login (UC-08 / UC-09).
     return (
-      <div className="notif peringatan">
-        Halaman ini untuk {peran === "admin" ? "Owner/Admin" : "Pelanggan UMKM yang sudah terverifikasi"}.{" "}
-        <Link href="/">Masuk dulu di beranda</Link>.
+      <div className="publik">
+        <main className="isi-publik form-sempit">
+          <div className="note warn">
+            Halaman ini hanya untuk {peran === "admin" ? "Owner/Admin" : "Pelanggan UMKM yang sudah terverifikasi"}. Silakan masuk dulu.
+          </div>
+          <div>
+            <Link className="btn" href={peran === "admin" ? "/admin/masuk" : "/masuk"}>Ke halaman masuk</Link>
+          </div>
+        </main>
       </div>
     );
   }
-  return <>{children}</>;
-}
 
-export function Kolom({ label, bantu, salah, children }: { label: string; bantu?: string; salah?: string; children: ReactNode }) {
+  // Angka kecil di menu (dibaca ulang tiap data berubah lewat "versi").
+  void versi;
+  const hitung: Record<string, number> =
+    peran === "admin"
+      ? {
+          "/admin/verifikasi": daftarPendaftaranBaru(st).length,
+          "/admin/dashboard": bacaD3(st).filter((l) => l.status === "Menunggu").length,
+        }
+      : { "/pelanggan/riwayat": pelangganAktif ? daftarLaporanPelanggan(st, pelangganAktif.id).filter((l) => l.status !== "Selesai").length : 0 };
+
+  const nama = peran === "admin" ? adminAktif?.nama : pelangganAktif?.namaToko;
+  const email = peran === "admin" ? adminAktif?.email : pelangganAktif?.email;
+
+  function keluar() {
+    setSesi(null);
+    router.push(peran === "admin" ? "/admin/masuk" : "/");
+  }
+
   return (
-    <div className={`kolom ${salah ? "salah" : ""}`}>
-      <label>
-        <span className="label-teks">
-          {label} {bantu && <span className="bantu">{bantu}</span>}
-        </span>
-        {children}
-      </label>
-      {salah && <div className="pesan-kolom">{salah}</div>}
+    <div className={`app ${laciBuka ? "side-terbuka" : ""}`} data-kepadatan="padat">
+      <aside className="side" id="sidebar" aria-label={peran === "admin" ? "Menu Owner/Admin" : "Menu pelanggan"}>
+        <Link href={MENU[peran][0].href} className="side-merek">
+          <Logo lebar={150} />
+          <small>{peran === "admin" ? "Panel Owner/Admin" : "Layanan Pelanggan"}</small>
+        </Link>
+        <nav className="side-nav">
+          <span className="grup">Menu</span>
+          {MENU[peran].map((m) => (
+            <Link key={m.href} href={m.href} aria-current={path === m.href ? "page" : undefined}>
+              <Ikon nama={m.ikon} />
+              {m.label}
+              {!!hitung[m.href] && <span className="hitung">{hitung[m.href]}</span>}
+            </Link>
+          ))}
+        </nav>
+        <div className="side-kaki">
+          <div className="pengguna">
+            <b>{nama}</b>
+            <small>{email}</small>
+          </div>
+          <button type="button" className="btn ghost sm blok" onClick={keluar}>
+            <Ikon nama="keluar" /> Keluar
+          </button>
+        </div>
+      </aside>
+      <div className="tirai" onClick={() => setLaciBuka(false)} aria-hidden="true" />
+      <div className="app-main">
+        <div className="topbar">
+          <button type="button" className="ikon-btn side-buka" aria-label="Buka menu" aria-controls="sidebar" aria-expanded={laciBuka} onClick={() => setLaciBuka(true)}>
+            <Ikon nama="menu" />
+          </button>
+          <span className="peran">{peran === "admin" ? "Owner/Admin" : "Pelanggan UMKM"}</span>
+          <span className="spacer" />
+          <TombolTema />
+        </div>
+        <main className="app-body">{children}</main>
+      </div>
     </div>
   );
 }
-
-export function Lencana({ status }: { status: string }) {
-  return <span className={`lencana ${status.replace(/ /g, "-")}`}>{status}</span>;
-}
-
-export function Kosong({ judul, isi }: { judul: string; isi?: string }) {
-  return (
-    <div className="kosong">
-      <b>{judul}</b>
-      {isi && <span>{isi}</span>}
-    </div>
-  );
-}
-
-export const formatWaktu = (iso: string) =>
-  new Date(iso).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });

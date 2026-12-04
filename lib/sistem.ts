@@ -1,7 +1,9 @@
-// Logika sistem per Use Case. Setiap fungsi menyebut langkah tabel UC (Laporan 4) yang ditanganinya.
+// Logika sistem per Use Case. Setiap fungsi menyebut langkah tabel UC (Laporan 4 + revisi UC-01, UC-07..09) yang ditanganinya.
 
 import { KUNCI, Penyimpanan, penyimpananTerganggu } from "./penyimpanan";
+import { buatGaram, cocokPassword, hashPassword } from "./sandi";
 import {
+  Admin,
   Hasil,
   LaporanKendala,
   NotifikasiSimulasi,
@@ -22,11 +24,14 @@ function idBerikut(prefix: string, daftar: { id?: string; nomorTiket?: string }[
 }
 
 const isi = (s: string | undefined) => (s ?? "").trim();
+const rapiEmail = (s: string | undefined) => isi(s).toLowerCase();
+const POLA_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // ---------- baca data store ----------
 export const bacaD1 = (st: Penyimpanan) => st.baca<Pendaftaran[]>(KUNCI.D1, []);
 export const bacaD2 = (st: Penyimpanan) => st.baca<Pelanggan[]>(KUNCI.D2, []);
 export const bacaD3 = (st: Penyimpanan) => st.baca<LaporanKendala[]>(KUNCI.D3, []);
+export const bacaD4 = (st: Penyimpanan) => st.baca<Admin[]>(KUNCI.D4, []);
 export const bacaNotifikasi = (st: Penyimpanan) => st.baca<NotifikasiSimulasi[]>(KUNCI.NOTIFIKASI, []);
 
 function kirimNotifikasi(st: Penyimpanan, idPendaftaran: string, tujuan: string, namaToko: string, judul: string, isiPesan: string) {
@@ -43,10 +48,12 @@ function kirimNotifikasi(st: Penyimpanan, idPendaftaran: string, tujuan: string,
   st.tulis(KUNCI.NOTIFIKASI, [baru, ...semua]);
 }
 
-// ---------- UC-01 Daftar Pelanggan ----------
+// ---------- UC-01 Daftar Pelanggan (revisi: tambah email dan password) ----------
 export interface InputPendaftaran {
   namaToko: string;
   kontak: string;
+  email: string;
+  password: string;
   botTokenTelegram: string;
   nomorWhatsApp: string;
 }
@@ -54,11 +61,26 @@ export interface InputPendaftaran {
 export const PESAN_DAFTAR_GAGAL = "Pendaftaran gagal, data belum lengkap";
 export const PESAN_DAFTAR_BERHASIL = "Pendaftaran berhasil dikirim dan menunggu verifikasi Owner/Admin.";
 
-/** Langkah 5: validasi kelengkapan. Kolom wajib: nama toko, kontak, dan bot token Telegram ATAU nomor WhatsApp. */
+/** Email dianggap terpakai jika ada di D2, atau di D1 yang belum ditolak (yang ditolak boleh mengajukan ulang, UC-02 4a). */
+export function emailTerpakai(st: Penyimpanan, email: string): boolean {
+  const e = rapiEmail(email);
+  return (
+    bacaD2(st).some((p) => p.email === e) ||
+    bacaD1(st).some((p) => p.email === e && p.status !== "Ditolak")
+  );
+}
+
+/**
+ * Langkah 5: validasi kelengkapan. Kolom wajib: nama toko, kontak, email, password,
+ * dan bot token Telegram ATAU nomor WhatsApp.
+ */
 export function validasiPendaftaran(input: InputPendaftaran): Record<string, string> {
   const kolom: Record<string, string> = {};
   if (!isi(input.namaToko)) kolom.namaToko = "Nama toko wajib diisi.";
   if (!isi(input.kontak)) kolom.kontak = "Kontak wajib diisi.";
+  if (!isi(input.email)) kolom.email = "Email wajib diisi.";
+  else if (!POLA_EMAIL.test(isi(input.email))) kolom.email = "Format email belum benar.";
+  if (!input.password) kolom.password = "Password wajib diisi.";
   if (!isi(input.botTokenTelegram) && !isi(input.nomorWhatsApp)) {
     const p = "Isi bot token Telegram atau nomor WhatsApp.";
     kolom.botTokenTelegram = p;
@@ -68,16 +90,22 @@ export function validasiPendaftaran(input: InputPendaftaran): Record<string, str
 }
 
 /** Langkah 5–6, alternatif 5a (data tidak masuk ke D1). */
-export function daftarPelanggan(st: Penyimpanan, input: InputPendaftaran): Hasil<Pendaftaran> {
+export async function daftarPelanggan(st: Penyimpanan, input: InputPendaftaran): Promise<Hasil<Pendaftaran>> {
   const kolom = validasiPendaftaran(input);
+  if (!kolom.email && emailTerpakai(st, input.email)) kolom.email = "Email ini sudah dipakai pendaftaran lain.";
   if (Object.keys(kolom).length > 0) return { ok: false, pesan: PESAN_DAFTAR_GAGAL, kolom };
 
+  const garam = buatGaram();
+  const hash = await hashPassword(input.password, garam);
   const d1 = bacaD1(st);
   const waktu = sekarang();
   const baru: Pendaftaran = {
     id: idBerikut("REG", d1),
     namaToko: isi(input.namaToko),
     kontak: isi(input.kontak),
+    email: rapiEmail(input.email),
+    hashPassword: hash,
+    garam,
     botTokenTelegram: isi(input.botTokenTelegram),
     nomorWhatsApp: isi(input.nomorWhatsApp),
     status: "Menunggu Verifikasi",
@@ -100,7 +128,7 @@ function ambilPendaftaranMenunggu(st: Penyimpanan, id: string) {
   return { d1, idx };
 }
 
-/** Langkah 4–5: D1 jadi "Terverifikasi", salin ke D2, kirim info verifikasi berhasil. */
+/** Langkah 4–5: D1 jadi "Terverifikasi", salin ke D2 (termasuk data login), kirim info verifikasi berhasil. */
 export function setujuiPendaftaran(st: Penyimpanan, id: string): Hasil<Pelanggan> {
   const ada = ambilPendaftaranMenunggu(st, id);
   if (!ada) return { ok: false, pesan: "Data pendaftaran tidak ditemukan atau sudah diverifikasi." };
@@ -115,6 +143,9 @@ export function setujuiPendaftaran(st: Penyimpanan, id: string): Hasil<Pelanggan
     idPendaftaran: p.id,
     namaToko: p.namaToko,
     kontak: p.kontak,
+    email: p.email,
+    hashPassword: p.hashPassword,
+    garam: p.garam,
     botTokenTelegram: p.botTokenTelegram,
     nomorWhatsApp: p.nomorWhatsApp,
     aktifSejak: waktu,
@@ -122,7 +153,7 @@ export function setujuiPendaftaran(st: Penyimpanan, id: string): Hasil<Pelanggan
   st.tulis(KUNCI.D1, d1);
   st.tulis(KUNCI.D2, [...d2, pelanggan]);
   kirimNotifikasi(st, p.id, p.kontak, p.namaToko, "Verifikasi pendaftaran berhasil",
-    "Pendaftaran Anda telah terverifikasi. Akun pelanggan Anda sudah aktif.");
+    "Pendaftaran Anda telah terverifikasi. Akun pelanggan Anda sudah aktif dan bisa dipakai masuk dengan email dan password yang didaftarkan.");
   return { ok: true, data: pelanggan, pesan: "Pendaftaran terverifikasi dan pelanggan aktif tersimpan di D2." };
 }
 
@@ -226,4 +257,52 @@ export function perbaruiStatus(
     return { ok: false, pesan: PESAN_STATUS_GAGAL };
   }
   return { ok: true, data: diperbarui, pesan: `Status tiket ${nomorTiket} berhasil diperbarui menjadi "${status}".` };
+}
+
+// ---------- UC-07 Lihat Status Laporan ----------
+/** Langkah 2: hanya laporan milik pelanggan ini dari D3 (terbaru di atas). Kosong = alternatif 2a ("Belum ada laporan kendala"). */
+export const daftarLaporanPelanggan = (st: Penyimpanan, idPelanggan: string) =>
+  daftarLaporan(st).filter((l) => l.idPelanggan === idPelanggan);
+
+// ---------- UC-08 Login Pelanggan dan UC-09 Login Owner/Admin ----------
+export const PESAN_LOGIN_GAGAL = "Email atau password salah";
+
+async function periksaLogin<T extends { email: string; hashPassword: string; garam: string }>(
+  daftar: T[],
+  email: string,
+  password: string,
+): Promise<T | null> {
+  const akun = daftar.find((a) => a.email === rapiEmail(email));
+  if (!akun || !password) return null;
+  return (await cocokPassword(password, akun.garam, akun.hashPassword)) ? akun : null;
+}
+
+/** UC-08 langkah 5: periksa data login ke D2 Data Pelanggan. Gagal = alternatif 5a. */
+export async function loginPelanggan(st: Penyimpanan, email: string, password: string): Promise<Hasil<Pelanggan>> {
+  const akun = await periksaLogin(bacaD2(st), email, password);
+  if (!akun) return { ok: false, pesan: PESAN_LOGIN_GAGAL };
+  return { ok: true, data: akun, pesan: "" };
+}
+
+/** UC-09 langkah 5: periksa data login ke D4 Data Admin. Gagal = alternatif 5a. */
+export async function loginAdmin(st: Penyimpanan, email: string, password: string): Promise<Hasil<Admin>> {
+  const akun = await periksaLogin(bacaD4(st), email, password);
+  if (!akun) return { ok: false, pesan: PESAN_LOGIN_GAGAL };
+  return { ok: true, data: akun, pesan: "" };
+}
+
+/** Akun Owner/Admin dibuat langsung di sistem (bukan lewat UC-01) dan disimpan di D4. */
+export async function buatAkunAdmin(st: Penyimpanan, nama: string, email: string, password: string): Promise<Admin> {
+  const d4 = bacaD4(st);
+  const garam = buatGaram();
+  const admin: Admin = {
+    id: idBerikut("ADM", d4),
+    nama: isi(nama),
+    email: rapiEmail(email),
+    hashPassword: await hashPassword(password, garam),
+    garam,
+    dibuatPada: sekarang(),
+  };
+  st.tulis(KUNCI.D4, [...d4, admin]);
+  return admin;
 }

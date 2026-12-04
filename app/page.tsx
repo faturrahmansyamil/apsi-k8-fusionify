@@ -1,98 +1,60 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { useSistem } from "@/lib/useSistem";
-import { bacaD1, bacaD2, bacaD3 } from "@/lib/sistem";
-import { bacaGangguan, kosongkanSemua, simpanGangguan } from "@/lib/demo";
 
+// Beranda publik untuk tamu dan pelanggan. Sengaja tanpa tautan ke halaman Owner/Admin.
 export default function Beranda() {
-  const { siap, st, setSesi, segarkan } = useSistem();
-  const router = useRouter();
-  const [pilihPelanggan, setPilihPelanggan] = useState("");
-
-  if (!siap) return <p className="kecil">Memuat…</p>;
-
-  const d1 = bacaD1(st);
-  const d2 = bacaD2(st);
-  const d3 = bacaD3(st);
-  const gangguan = bacaGangguan(st);
+  const { siap, pelangganAktif } = useSistem();
 
   return (
     <>
-      <div className="judul-halaman">
-        <div className="uc">PT Fusionify Digital Store · APSI Kelompok 8</div>
-        <h1 className="tampilan">Sistem Pendaftaran dan Penanganan Kendala Pelanggan</h1>
+      <section className="hero">
+        <span className="kicker">Selamat datang di Fusionify Digital Store</span>
+        <h1>
+          Sistem Pendaftaran dan <span className="biru">Penanganan Kendala Pelanggan</span><span className="titik">.</span>
+        </h1>
         <p className="lead">
-          Pelanggan UMKM mendaftar, membaca panduan bot, dan melaporkan kendala. Owner/Admin memverifikasi pendaftaran dan menangani laporannya.
+          Daftar sekali, pelajari cara memakai bot, dan laporkan kendala tanpa harus menunggu ditanya.
         </p>
-      </div>
-
-      <div className="grid2">
-        <div className="kartu">
-          <h2>Pelanggan UMKM</h2>
-          <p>Belum punya akun? Daftar dulu, lalu tunggu verifikasi Owner/Admin.</p>
-          <div className="tombol">
-            <button onClick={() => router.push("/daftar")}>Daftar pelanggan</button>
-          </div>
-          <hr className="pemisah" />
-          <label htmlFor="pilih-pelanggan">Masuk sebagai pelanggan terverifikasi</label>
-          {d2.length === 0 ? (
-            <p className="kecil">Belum ada pelanggan terverifikasi di D2.</p>
+        <div className="tombol-hero">
+          {siap && pelangganAktif ? (
+            <Link className="btn" href="/pelanggan">Buka beranda pelanggan</Link>
           ) : (
             <>
-              <select id="pilih-pelanggan" style={{ marginTop: 6 }} value={pilihPelanggan} onChange={(e) => setPilihPelanggan(e.target.value)}>
-                <option value="">— pilih toko —</option>
-                {d2.map((p) => (
-                  <option key={p.id} value={p.id}>{p.namaToko} ({p.id})</option>
-                ))}
-              </select>
-              <div className="tombol">
-                <button
-                  className="sekunder"
-                  disabled={!pilihPelanggan}
-                  onClick={() => { setSesi({ peran: "pelanggan", idPelanggan: pilihPelanggan }); router.push("/panduan"); }}
-                >
-                  Masuk sebagai pelanggan
-                </button>
-              </div>
+              <Link className="btn" href="/daftar">Daftar sekarang</Link>
+              <Link className="btn ghost" href="/masuk">Sudah punya akun? Masuk</Link>
             </>
           )}
         </div>
+      </section>
 
-        <div className="kartu">
-          <h2>Owner/Admin</h2>
-          <p>Verifikasi pendaftaran, pantau laporan kendala, dan perbarui status penanganan.</p>
-          <div className="tombol">
-            <button onClick={() => { setSesi({ peran: "admin" }); router.push("/admin/dashboard"); }}>
-              Masuk sebagai Owner/Admin
-            </button>
-          </div>
-          <hr className="pemisah" />
-          <div className="statistik">
-            <div><b>{d1.length}</b><span>Pendaftaran (D1)</span></div>
-            <div><b>{d2.length}</b><span>Pelanggan (D2)</span></div>
-            <div><b>{d3.length}</b><span>Laporan (D3)</span></div>
-          </div>
+      <section className="fitur" aria-label="Yang bisa dilakukan pelanggan">
+        <div className="panel">
+          <span className="jenis">Pusat Panduan</span>
+          <h3>Pelajari bot</h3>
+          <p>Panduan interaktif dan video tutorial cara mengoperasikan bot.</p>
         </div>
-      </div>
+        <div className="panel">
+          <span className="jenis">Laporan Kendala</span>
+          <h3>Laporkan kendala</h3>
+          <p>Kirim kendala terstruktur, misalnya payment gateway atau produk terkirim ganda, dan dapat nomor tiket.</p>
+        </div>
+        <div className="panel">
+          <span className="jenis">Riwayat Laporan</span>
+          <h3>Pantau status</h3>
+          <p>Lihat apakah laporan Anda masih Menunggu, sedang Diproses, atau sudah Selesai.</p>
+        </div>
+      </section>
 
-      <details className="kartu demo">
-        <summary>Panel demo (untuk presentasi dan video)</summary>
-        <p className="kecil">Login di atas masih berupa pilihan peran, belum login sungguhan.</p>
-        <div className="tombol">
-          <button className="sekunder" onClick={() => { kosongkanSemua(st); segarkan(); }}>Kosongkan semua data</button>
-        </div>
-        <label className="demo-saklar">
-          <input type="checkbox" checked={gangguan} onChange={(e) => { simpanGangguan(st, e.target.checked); segarkan(); }} />
-          Simulasi gangguan koneksi saat menyimpan status laporan (UC-06 alur 5a)
-        </label>
-        <p className="kecil">
-          Alur gagal lain tidak perlu simulasi: kosongkan kolom wajib (UC-01, UC-04), tolak pendaftaran (UC-02),
-          buka materi video (UC-03), atau buka dashboard saat D3 kosong (UC-05). <Link href="/notifikasi">Lihat notifikasi terkirim</Link>.
-        </p>
-      </details>
+      <section className="panel" aria-label="Cara mulai">
+        <h2 style={{ fontSize: 26, marginBottom: 16 }}>Cara mulai<span className="titik">.</span></h2>
+        <ol className="langkah">
+          <li>Isi formulir pendaftaran: nama toko, kontak, email, password, dan bot token Telegram atau nomor WhatsApp.</li>
+          <li>Tunggu Owner/Admin memverifikasi pendaftaran Anda.</li>
+          <li>Setelah terverifikasi, masuk memakai email dan password yang didaftarkan.</li>
+        </ol>
+      </section>
     </>
   );
 }
