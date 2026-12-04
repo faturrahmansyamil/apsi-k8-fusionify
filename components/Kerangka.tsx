@@ -12,18 +12,18 @@ import { TombolTema } from "./TombolTema";
 type Peran = "pelanggan" | "admin";
 
 // Menu tiap aktor terpisah (revisi asdos: halaman pelanggan dan Owner/Admin tidak boleh menyatu).
-const MENU: Record<Peran, { href: string; label: string; ikon: string; uc?: string }[]> = {
+const MENU: Record<Peran, { href: string; label: string; ikon: string }[]> = {
   pelanggan: [
     { href: "/pelanggan", label: "Beranda", ikon: "beranda" },
-    { href: "/pelanggan/panduan", label: "Pusat Panduan", ikon: "panduan", uc: "UC-03" },
-    { href: "/pelanggan/laporan", label: "Laporan Kendala", ikon: "laporan", uc: "UC-04" },
-    { href: "/pelanggan/riwayat", label: "Riwayat Laporan", ikon: "riwayat", uc: "UC-07" },
+    { href: "/pelanggan/panduan", label: "Pusat Panduan", ikon: "panduan" },
+    { href: "/pelanggan/laporan", label: "Laporan Kendala", ikon: "laporan" },
+    { href: "/pelanggan/riwayat", label: "Riwayat Laporan", ikon: "riwayat" },
     { href: "/pelanggan/notifikasi", label: "Notifikasi", ikon: "notifikasi" },
   ],
   admin: [
     { href: "/admin", label: "Beranda", ikon: "beranda" },
-    { href: "/admin/verifikasi", label: "Verifikasi Pendaftaran", ikon: "verifikasi", uc: "UC-02" },
-    { href: "/admin/dashboard", label: "Dashboard Kendala", ikon: "dasbor", uc: "UC-05, UC-06" },
+    { href: "/admin/verifikasi", label: "Verifikasi Pendaftaran", ikon: "verifikasi" },
+    { href: "/admin/dashboard", label: "Dashboard Kendala", ikon: "dasbor" },
     { href: "/admin/notifikasi", label: "Log Notifikasi", ikon: "notifikasi" },
   ],
 };

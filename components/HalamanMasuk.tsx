@@ -12,9 +12,8 @@ import { TombolTema } from "./TombolTema";
  * Dipakai UC-08 (pelanggan) dan UC-09 (Owner/Admin) dengan isi dan penyimpanan masing-masing.
  */
 export function HalamanMasuk({
-  uc, judul, sub, panelJudul, panelIsi, tautanKiri, onMasuk, atasKiri,
+  judul, sub, panelJudul, panelIsi, tautanKiri, onMasuk, atasKiri,
 }: {
-  uc: string;
   judul: string;
   sub: string;
   panelJudul: string;
@@ -53,7 +52,6 @@ export function HalamanMasuk({
         <span className="segel kecil" aria-hidden="true" />
         <span className="merek"><Logo varian="putih" lebar={170} /></span>
         <div className="copy">
-          <span className="kicker">{uc}</span>
           <h2>{panelJudul}<span className="titik" style={{ color: "var(--on-dark-2)" }}>.</span></h2>
           <p>{panelIsi}</p>
         </div>

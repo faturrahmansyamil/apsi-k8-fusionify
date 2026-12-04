@@ -42,7 +42,7 @@ export default function HalamanVerifikasi() {
 
   return (
     <>
-      <JudulHalaman uc="UC-02 Verifikasi Pendaftaran" judul="Verifikasi pendaftaran"
+      <JudulHalaman judul="Verifikasi pendaftaran"
         deskripsi="Periksa kelayakan data pendaftaran baru, lalu setujui atau tolak dengan alasan." />
 
       {hasil && <div className={`note ${hasil.ok ? "ok" : "gagal"}`} role="status">{hasil.pesan}</div>}
@@ -53,7 +53,7 @@ export default function HalamanVerifikasi() {
           <div style={{ marginTop: 14 }}>
             {baru.length === 0 ? (
               <div style={{ padding: "0 20px 20px" }}>
-                <Kosong judul="Tidak ada pendaftaran baru" isi='Belum ada data berstatus "Menunggu Verifikasi" di D1.' />
+                <Kosong judul="Tidak ada pendaftaran baru" isi='Belum ada data berstatus "Menunggu Verifikasi".' />
               </div>
             ) : (
               <div className="tabel-wadah">

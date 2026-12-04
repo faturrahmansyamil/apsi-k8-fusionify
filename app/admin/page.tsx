@@ -29,7 +29,6 @@ export default function BerandaAdmin() {
   return (
     <>
       <JudulHalaman
-        uc="Beranda Owner/Admin"
         judul={`Halo, ${adminAktif.nama}`}
         deskripsi="Ringkasan pendaftaran dan laporan kendala yang perlu ditangani."
         aksi={<Link className="btn" href="/admin/dashboard">Buka Dashboard Kendala</Link>}
@@ -61,7 +60,7 @@ export default function BerandaAdmin() {
         </section>
 
         <section className="panel">
-          <KepalaPanel judul="Laporan terbaru" sub={`${laporan.length} tiket di D3`}
+          <KepalaPanel judul="Laporan terbaru" sub={`${laporan.length} tiket`}
             aksi={<Link className="btn ghost sm" href="/admin/dashboard">Lihat semua</Link>} />
           {laporan.length === 0 ? (
             <Kosong judul="Belum ada laporan kendala" />
@@ -92,12 +91,12 @@ export default function BerandaAdmin() {
           } />
         {yakinKosongkan && (
           <div className="note warn" style={{ marginBottom: 14 }}>
-            D1, D2, D3, notifikasi, dan sesi di browser ini akan dihapus dan tidak bisa dikembalikan. Akun admin contoh dibuat ulang.
+            Semua pendaftaran, pelanggan, laporan, notifikasi, dan sesi di browser ini akan dihapus dan tidak bisa dikembalikan. Akun admin contoh dibuat ulang.
           </div>
         )}
         <label className="saklar">
           <input type="checkbox" checked={gangguan} onChange={(e) => { simpanGangguan(st, e.target.checked); segarkan(); }} />
-          Simulasi gangguan koneksi saat menyimpan status laporan (UC-06 alur 5a)
+          Simulasi gangguan koneksi saat menyimpan status laporan
         </label>
       </section>
     </>

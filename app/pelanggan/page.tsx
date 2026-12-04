@@ -16,7 +16,6 @@ export default function BerandaPelanggan() {
   return (
     <>
       <JudulHalaman
-        uc="Beranda pelanggan"
         judul={`Halo, ${pelangganAktif.namaToko}`}
         deskripsi="Ringkasan laporan kendala toko Anda."
         aksi={<Link className="btn" href="/pelanggan/laporan">Kirim laporan</Link>}

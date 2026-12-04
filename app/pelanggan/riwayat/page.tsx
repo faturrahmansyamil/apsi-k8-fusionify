@@ -15,7 +15,7 @@ export default function HalamanRiwayat() {
 
   return (
     <>
-      <JudulHalaman uc="UC-07 Lihat Status Laporan" judul="Riwayat laporan"
+      <JudulHalaman judul="Riwayat laporan"
         deskripsi="Perkembangan penanganan setiap laporan kendala yang pernah Anda kirim." />
 
       {milik.length === 0 ? (

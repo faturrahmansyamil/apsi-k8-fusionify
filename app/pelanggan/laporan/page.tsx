@@ -38,7 +38,7 @@ export default function HalamanLaporan() {
 
   return (
     <div className="form-sempit" style={{ display: "grid", gap: 22 }}>
-      <JudulHalaman uc="UC-04 Kirim Laporan Kendala" judul="Laporan kendala"
+      <JudulHalaman judul="Laporan kendala"
         deskripsi="Sampaikan kendala pada bot secara terstruktur. Setelah terkirim, Anda mendapat nomor tiket." />
 
       {berhasil && (

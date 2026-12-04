@@ -18,7 +18,6 @@ export default function MasukPelanggan() {
 
   return (
     <HalamanMasuk
-      uc="UC-08 Login Pelanggan"
       judul="Masuk pelanggan"
       sub="Pakai email dan password yang Anda isi saat mendaftar. Akun bisa dipakai setelah pendaftaran diverifikasi Owner/Admin."
       panelJudul="Pantau bot toko Anda"

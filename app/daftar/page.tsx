@@ -58,7 +58,7 @@ export default function HalamanDaftar() {
 
   return (
     <div className="form-sempit" style={{ display: "grid", gap: 22 }}>
-      <JudulHalaman uc="UC-01 Daftar Pelanggan" judul="Daftar pelanggan"
+      <JudulHalaman judul="Daftar pelanggan"
         deskripsi="Isi data toko untuk mendaftar layanan bot Fusionify. Data akan diverifikasi Owner/Admin sebelum akun bisa dipakai." />
 
       {berhasil && (

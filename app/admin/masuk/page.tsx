@@ -18,7 +18,6 @@ export default function MasukAdmin() {
 
   return (
     <HalamanMasuk
-      uc="UC-09 Login Owner/Admin"
       judul="Masuk Owner/Admin"
       sub="Khusus pengelola PT Fusionify Digital Store. Akun dibuat langsung di sistem."
       panelJudul="Panel pengelolaan"

@@ -1,11 +1,10 @@
 import { ReactNode } from "react";
 
-/** Kepala halaman: label UC + judul di kiri, tombol utama di kanan atas sejajar judul. */
-export function JudulHalaman({ uc, judul, deskripsi, aksi }: { uc: string; judul: string; deskripsi?: string; aksi?: ReactNode }) {
+/** Kepala halaman: judul di kiri, tombol utama di kanan atas sejajar judul. */
+export function JudulHalaman({ judul, deskripsi, aksi }: { judul: string; deskripsi?: string; aksi?: ReactNode }) {
   return (
     <header className="kepala-halaman">
       <div>
-        <span className="kicker">{uc}</span>
         <h1>{judul}<span className="titik">.</span></h1>
         {deskripsi && <p>{deskripsi}</p>}
       </div>

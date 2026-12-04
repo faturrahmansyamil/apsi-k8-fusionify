@@ -15,7 +15,7 @@ export default function HalamanDashboard() {
 
   return (
     <>
-      <JudulHalaman uc="UC-05 Lihat Dashboard Kendala · UC-06 Perbarui Status Laporan" judul="Dashboard kendala"
+      <JudulHalaman judul="Dashboard kendala"
         deskripsi="Pantau laporan kendala dari semua pelanggan UMKM dan perbarui status penanganannya." />
 
       {semua.length === 0 ? (
@@ -24,7 +24,7 @@ export default function HalamanDashboard() {
       ) : (
         <div className="grid-2">
           <section className="panel flush">
-            <KepalaPanel judul="Daftar laporan" sub={`${semua.length} tiket di D3`} />
+            <KepalaPanel judul="Daftar laporan" sub={`${semua.length} tiket`} />
             <div className="tabel-wadah" style={{ marginTop: 14 }}>
               <table className="tabel">
                 <thead><tr><th>Tiket</th><th>Toko</th><th className="sembunyi-hp">Kategori</th><th>Status</th></tr></thead>

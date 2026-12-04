@@ -22,7 +22,7 @@ export default function HalamanPanduan() {
 
   return (
     <>
-      <JudulHalaman uc="UC-03 Akses Panduan Bot" judul="Pusat Panduan/Tutorial"
+      <JudulHalaman judul="Pusat Panduan/Tutorial"
         deskripsi="Pelajari cara mengoperasikan bot lewat panduan interaktif dan video tutorial." />
 
       {materi ? (

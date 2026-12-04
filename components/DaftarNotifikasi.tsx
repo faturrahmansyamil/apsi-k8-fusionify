@@ -14,7 +14,6 @@ export function DaftarNotifikasi({ peran }: { peran: "pelanggan" | "admin" }) {
   return (
     <>
       <JudulHalaman
-        uc="Simulasi · UC-02"
         judul={peran === "admin" ? "Log notifikasi terkirim" : "Notifikasi Anda"}
         deskripsi="Di sistem nyata, info verifikasi dikirim ke kontak pelanggan. Di draft ini pesannya hanya dicatat di sini."
       />
