@@ -39,7 +39,7 @@ Password tidak disimpan apa adanya: hanya hash PBKDF2 + garam (`lib/sandi.ts`).
 
 ## Akun Owner/Admin contoh (khusus demo)
 
-Akun admin "dibuat langsung di sistem" (bukan lewat UC-01). Di draft ini, saat D4 masih kosong, sistem otomatis membuat satu akun contoh dari `ADMIN_DEMO` di `lib/demo.ts` (email dan password ada di file itu). Ganti sebelum dipakai sungguhan. Tombol "Kosongkan semua data" di beranda admin membuat ulang akun ini.
+Akun admin "dibuat langsung di sistem" (bukan lewat UC-01). Di draft ini, saat D4 masih kosong, sistem otomatis membuat satu akun contoh dari `ADMIN_DEMO` di `lib/demo.ts`: email `admin@fusionify.test`, password `admin123`. Halaman login admin: `/admin/masuk`. Ganti sebelum dipakai sungguhan. Tombol "Kosongkan semua data" di beranda admin membuat ulang akun ini.
 
 ## Keputusan yang perlu dikonfirmasi kelompok
 

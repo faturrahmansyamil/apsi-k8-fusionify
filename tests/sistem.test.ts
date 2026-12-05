@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { penyimpananMemori, Penyimpanan } from "@/lib/penyimpanan";
 import {
+  buatAkunAdmin,
   bacaD1, bacaD2, bacaD3, bacaNotifikasi, daftarLaporan, daftarPelanggan, daftarPendaftaranBaru,
   detailLaporan, kirimLaporan, perbaruiStatus, PESAN_DAFTAR_GAGAL, PESAN_LAPORAN_GAGAL,
   PESAN_STATUS_GAGAL, setujuiPendaftaran, tolakPendaftaran, loginPelanggan, loginAdmin, PESAN_LOGIN_GAGAL,
@@ -242,6 +243,15 @@ describe("UC-09 Login Owner/Admin", () => {
   it("email dan password benar: masuk, dicek ke D4", async () => {
     await siapkanAdminAwal(st);
     expect((await loginAdmin(st, ADMIN_DEMO.email, ADMIN_DEMO.password)).ok).toBe(true);
+  });
+  it("akun demo dari password lama ikut diperbarui, data D4 lain tetap", async () => {
+    await buatAkunAdmin(st, ADMIN_DEMO.nama, ADMIN_DEMO.email, "password-lama");
+    await buatAkunAdmin(st, "Admin Lain", "lain@fusionify.test", "rahasia");
+    await siapkanAdminAwal(st);
+    expect(bacaD4(st)).toHaveLength(2);
+    expect((await loginAdmin(st, ADMIN_DEMO.email, ADMIN_DEMO.password)).ok).toBe(true);
+    expect((await loginAdmin(st, ADMIN_DEMO.email, "password-lama")).ok).toBe(false);
+    expect((await loginAdmin(st, "lain@fusionify.test", "rahasia")).ok).toBe(true);
   });
   it("5a: data login salah", async () => {
     await siapkanAdminAwal(st);
