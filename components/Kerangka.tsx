@@ -63,7 +63,6 @@ function KerangkaPublik({ children }: { children: ReactNode }) {
       <footer className="kaki-publik">
         <div className="isi">
           <span>PT Fusionify Digital Store</span>
-          <span>Draft aplikasi · APSI Kelompok 8</span>
         </div>
       </footer>
     </div>
