@@ -176,10 +176,14 @@ export interface InputLaporan {
   kategori: string;
   deskripsi: string;
   bukti?: string;
+  /** Isi file bukti (data URL). Diisi bila pelanggan melampirkan gambar atau PDF kecil. */
+  buktiData?: string;
 }
 
 export const KATEGORI_KENDALA = ["Payment gateway", "Produk terkirim ganda", "Lainnya"];
 export const PESAN_LAPORAN_GAGAL = "Info laporan belum lengkap";
+export const PESAN_PENYIMPANAN_PENUH =
+  "Laporan gagal dikirim karena penyimpanan browser penuh. Coba lampirkan gambar yang lebih kecil, atau kirim tanpa bukti.";
 
 /** Langkah 5: validasi. Kolom wajib: kategori dan deskripsi kronologi. Bukti pendukung opsional. */
 export function validasiLaporan(input: InputLaporan): Record<string, string> {
@@ -206,11 +210,17 @@ export function kirimLaporan(st: Penyimpanan, idPelanggan: string, input: InputL
     kategori: input.kategori,
     deskripsi: isi(input.deskripsi),
     bukti: isi(input.bukti) || undefined,
+    buktiData: input.buktiData || undefined,
     status: "Menunggu",
     dibuatPada: waktu,
     diperbaruiPada: waktu,
   };
-  st.tulis(KUNCI.D3, [...d3, laporan]);
+  try {
+    st.tulis(KUNCI.D3, [...d3, laporan]);
+  } catch {
+    // Penyimpanan browser penuh (biasanya karena gambar bukti): laporan tidak disimpan.
+    return { ok: false, pesan: PESAN_PENYIMPANAN_PENUH };
+  }
   return { ok: true, data: laporan, pesan: `Laporan berhasil dikirim. Nomor tiket: ${laporan.nomorTiket}` };
 }
 

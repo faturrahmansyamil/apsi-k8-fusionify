@@ -6,8 +6,9 @@ import { useSistem } from "@/lib/useSistem";
 import { InputLaporan, KATEGORI_KENDALA, kirimLaporan } from "@/lib/sistem";
 import { JudulHalaman, Kolom, Lencana } from "@/components/UI";
 import { LaporanKendala } from "@/lib/types";
+import { siapkanBukti } from "@/lib/bukti";
 
-const KOSONG: InputLaporan = { kategori: "", deskripsi: "", bukti: "" };
+const KOSONG: InputLaporan = { kategori: "", deskripsi: "", bukti: "", buktiData: "" };
 
 // UC-04 Kirim Laporan Kendala
 export default function HalamanLaporan() {
@@ -17,10 +18,31 @@ export default function HalamanLaporan() {
   const [gagal, setGagal] = useState("");
   const [berhasil, setBerhasil] = useState<{ pesan: string; data: LaporanKendala } | null>(null);
   const [kunciFile, setKunciFile] = useState(0);
+  const [infoBukti, setInfoBukti] = useState<{ ok: boolean; pesan: string } | null>(null);
+  const [siapkanFile, setSiapkanFile] = useState(false);
+
+  async function pilihFile(file: File | undefined) {
+    if (!file) {
+      setForm((f) => ({ ...f, bukti: "", buktiData: "" }));
+      setInfoBukti(null);
+      return;
+    }
+    setSiapkanFile(true);
+    const h = await siapkanBukti(file);
+    setSiapkanFile(false);
+    if (!h.ok) {
+      setForm((f) => ({ ...f, bukti: "", buktiData: "" }));
+      setInfoBukti({ ok: false, pesan: h.pesan });
+      setKunciFile((k) => k + 1); // kosongkan pilihan file yang ditolak
+      return;
+    }
+    setForm((f) => ({ ...f, bukti: h.nama, buktiData: h.data }));
+    setInfoBukti({ ok: true, pesan: `${h.nama} siap dilampirkan.` });
+  }
 
   function kirim(e: FormEvent) {
     e.preventDefault(); // langkah 4
-    if (!pelangganAktif) return;
+    if (!pelangganAktif || siapkanFile) return;
     const h = kirimLaporan(st, pelangganAktif.id, form); // langkah 5–6
     if (!h.ok) {
       setKolom(h.kolom ?? {}); // alur 5a: tidak disimpan ke D3
@@ -32,6 +54,7 @@ export default function HalamanLaporan() {
     setGagal("");
     setBerhasil({ pesan: h.pesan, data: h.data });
     setForm(KOSONG);
+    setInfoBukti(null);
     setKunciFile((k) => k + 1);
     segarkan();
   }
@@ -63,13 +86,18 @@ export default function HalamanLaporan() {
         </Kolom>
         <Kolom id="bukti" label="Bukti pendukung" bantu="(opsional, misal tangkapan layar)">
           <input id="bukti" key={kunciFile} className="input" type="file" accept="image/*,.pdf"
-            onChange={(e) => { const v = e.target.files?.[0]?.name ?? ""; setForm((f) => ({ ...f, bukti: v })); }} />
+            onChange={(e) => pilihFile(e.target.files?.[0])} />
         </Kolom>
-        <p className="kecil">Pada draft ini hanya nama file bukti yang disimpan, filenya belum diunggah.</p>
+        {infoBukti && <p className={`kecil ${infoBukti.ok ? "info-ok" : "info-gagal"}`} role="status">{infoBukti.pesan}</p>}
+        {form.buktiData?.startsWith("data:image/") && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className="pratinjau-bukti" src={form.buktiData} alt="Pratinjau bukti" />
+        )}
+        <p className="kecil">Gambar diperkecil otomatis sebelum disimpan. File PDF maksimal 1 MB.</p>
         <div className="baris-aksi" style={{ marginTop: 4 }}>
           <span />
           <div className="kanan">
-            <button type="submit" className="btn">{gagal ? "Kirim ulang" : "Kirim laporan"}</button>
+            <button type="submit" className="btn" disabled={siapkanFile}>{siapkanFile ? "Menyiapkan bukti…" : gagal ? "Kirim ulang" : "Kirim laporan"}</button>
           </div>
         </div>
       </form>

@@ -22,10 +22,10 @@ export default function BerandaPelanggan() {
       />
 
       <section className="kpis" aria-label="Ringkasan laporan Anda">
-        <div className="kpi biru"><span className="lab">Total laporan</span><span className="v">{milik.length}</span></div>
-        <div className="kpi"><span className="lab">Menunggu</span><span className="v">{jumlah("Menunggu")}</span></div>
-        <div className="kpi"><span className="lab">Diproses</span><span className="v">{jumlah("Diproses")}</span></div>
-        <div className="kpi"><span className="lab">Selesai</span><span className="v">{jumlah("Selesai")}</span></div>
+        <Link className="kpi biru" href="/pelanggan/riwayat"><span className="lab">Total laporan</span><span className="v">{milik.length}</span></Link>
+        <Link className="kpi" href="/pelanggan/riwayat"><span className="lab">Menunggu</span><span className="v">{jumlah("Menunggu")}</span></Link>
+        <Link className="kpi" href="/pelanggan/riwayat"><span className="lab">Diproses</span><span className="v">{jumlah("Diproses")}</span></Link>
+        <Link className="kpi" href="/pelanggan/riwayat"><span className="lab">Selesai</span><span className="v">{jumlah("Selesai")}</span></Link>
       </section>
 
       <div className="grid-sama">

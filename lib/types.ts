@@ -45,6 +45,8 @@ export interface LaporanKendala {
   kategori: string;
   deskripsi: string;
   bukti?: string;
+  /** Isi file bukti (gambar diperkecil atau PDF kecil) dalam bentuk data URL. */
+  buktiData?: string;
   status: StatusLaporan;
   catatan?: string;
   dibuatPada: string;

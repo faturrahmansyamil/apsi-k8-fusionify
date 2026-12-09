@@ -29,6 +29,20 @@ export const DAFTAR_MATERI: MateriPanduan[] = [
     ],
   },
   {
+    id: "menghubungkan-bot-whatsapp",
+    judul: "Menghubungkan bot WhatsApp",
+    jenis: "Panduan interaktif",
+    ringkasan: "Menyiapkan nomor WhatsApp khusus agar bot toko bisa dihubungkan.",
+    tersedia: true,
+    langkah: [
+      "Siapkan nomor WhatsApp khusus untuk bot, jangan memakai nomor pribadi.",
+      "Pastikan WhatsApp di nomor tersebut aktif dan bisa menerima pesan.",
+      "Masukkan nomor tersebut pada kolom Nomor WhatsApp bot di formulir pendaftaran Fusionify.",
+      "Tunggu verifikasi dari Owner/Admin.",
+      "Setelah terverifikasi, ikuti arahan tim Fusionify untuk menautkan nomor ke bot.",
+    ],
+  },
+  {
     id: "melaporkan-kendala",
     judul: "Cara melaporkan kendala",
     jenis: "Panduan interaktif",

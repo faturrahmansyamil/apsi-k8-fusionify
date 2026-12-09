@@ -35,10 +35,10 @@ export default function BerandaAdmin() {
       />
 
       <section className="kpis" aria-label="Ringkasan">
-        <div className="kpi biru"><span className="lab">Menunggu verifikasi</span><span className="v">{baru.length}</span></div>
-        <div className="kpi"><span className="lab">Pelanggan aktif</span><span className="v">{bacaD2(st).length}</span></div>
-        <div className="kpi"><span className="lab">Laporan menunggu</span><span className="v">{jumlah("Menunggu")}</span></div>
-        <div className="kpi"><span className="lab">Laporan diproses</span><span className="v">{jumlah("Diproses")}</span></div>
+        <Link className="kpi biru" href="/admin/verifikasi"><span className="lab">Menunggu verifikasi</span><span className="v">{baru.length}</span></Link>
+        <Link className="kpi" href="/admin/verifikasi#riwayat"><span className="lab">Pelanggan aktif</span><span className="v">{bacaD2(st).length}</span></Link>
+        <Link className="kpi" href="/admin/dashboard?status=Menunggu"><span className="lab">Laporan menunggu</span><span className="v">{jumlah("Menunggu")}</span></Link>
+        <Link className="kpi" href="/admin/dashboard?status=Diproses"><span className="lab">Laporan diproses</span><span className="v">{jumlah("Diproses")}</span></Link>
       </section>
 
       <div className="grid-sama">
@@ -96,7 +96,7 @@ export default function BerandaAdmin() {
         )}
         <label className="saklar">
           <input type="checkbox" checked={gangguan} onChange={(e) => { simpanGangguan(st, e.target.checked); segarkan(); }} />
-          Simulasi gangguan koneksi saat menyimpan status laporan
+          Simulasi gangguan koneksi saat menyimpan status laporan (khusus pengujian, mati sendiri setelah satu kali dipakai)
         </label>
       </section>
     </>

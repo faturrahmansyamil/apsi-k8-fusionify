@@ -61,7 +61,8 @@ export default function HalamanVerifikasi() {
                   <thead><tr><th>ID</th><th>Nama toko</th><th className="sembunyi-hp">Dikirim</th></tr></thead>
                   <tbody>
                     {baru.map((x) => (
-                      <tr key={x.id} className="bisa-klik" aria-selected={x.id === dipilih} onClick={() => pilih(x.id)}>
+                      <tr key={x.id} className="bisa-klik" aria-selected={x.id === dipilih} tabIndex={0} onClick={() => pilih(x.id)}
+                        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pilih(x.id); } }}>
                         <td className="nowrap"><b className="num">{x.id}</b></td>
                         <td>{x.namaToko}</td>
                         <td className="nowrap sembunyi-hp">{formatWaktu(x.dibuatPada)}</td>
@@ -112,7 +113,7 @@ export default function HalamanVerifikasi() {
         </section>
       </div>
 
-      <section className="panel flush">
+      <section className="panel flush" id="riwayat">
         <KepalaPanel judul="Riwayat verifikasi" sub={`${riwayat.length} data`} />
         <div style={{ marginTop: 14 }}>
           {riwayat.length === 0 ? (

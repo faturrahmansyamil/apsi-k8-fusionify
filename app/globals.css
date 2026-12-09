@@ -333,3 +333,22 @@ dl.rincian dd { margin: 0; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
 }
+
+/* ================= Tambahan: kartu angka bisa diklik, filter status, bukti laporan ================= */
+a.kpi { text-decoration: none; cursor: pointer; transition: transform var(--dur-4) var(--spring); }
+a.kpi:hover { transform: translateY(-3px); }
+a.kpi:active { transform: translateY(1px); }
+.saring { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 20px 0; }
+.saring-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 2px solid var(--line); background: var(--card); color: var(--ink-2); font-weight: 700; font-size: 13.5px; cursor: pointer; }
+.saring-btn .num { font-family: var(--f-num); color: var(--ink-3); }
+.saring-btn[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: var(--on-dark); }
+.saring-btn[aria-pressed="true"] .num { color: var(--on-dark-2); }
+.tabel tr.bisa-klik:focus-visible td { background: var(--paper); }
+.tabel tr.bisa-klik:focus-visible { outline: 3px solid var(--blue-light); outline-offset: -3px; }
+.chip.belum { color: var(--ink-3); background: var(--surface-2); }
+.bukti { display: grid; gap: 6px; justify-items: start; }
+.bukti-gambar { padding: 0; border: 2px solid var(--line); border-radius: var(--r-m); background: var(--paper); cursor: zoom-in; overflow: hidden; line-height: 0; }
+.bukti-gambar img { display: block; max-width: 100%; max-height: 220px; object-fit: contain; }
+.pratinjau-bukti { max-width: 220px; max-height: 160px; border-radius: var(--r-m); border: 2px solid var(--line); object-fit: contain; }
+.info-ok { color: var(--go); font-weight: 700; }
+.info-gagal { color: var(--danger); font-weight: 700; }

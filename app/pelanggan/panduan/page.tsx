@@ -42,6 +42,7 @@ export default function HalamanPanduan() {
                 <li key={m.id}>
                   <div className="teks">
                     <span className="jenis">{m.jenis}</span>
+                    {!m.tersedia && <span className="chip belum" style={{ marginLeft: 8 }}>Belum tersedia</span>}
                     <div><b>{m.judul}</b></div>
                     <div className="kecil">{m.ringkasan}</div>
                   </div>
