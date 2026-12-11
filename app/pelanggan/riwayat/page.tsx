@@ -2,16 +2,16 @@
 
 import Link from "next/link";
 import { useSistem } from "@/lib/useSistem";
-import { daftarLaporanPelanggan, PESAN_DASHBOARD_KOSONG } from "@/lib/sistem";
+import { laporanPelanggan, PESAN_DASHBOARD_KOSONG } from "@/lib/sistem";
 import { formatWaktu, JudulHalaman, KepalaPanel, Kosong, Lencana } from "@/components/UI";
 
 // UC-07 Lihat Status Laporan. Menu "Riwayat Laporan".
 export default function HalamanRiwayat() {
-  const { st, pelangganAktif } = useSistem();
+  const { data, pelangganAktif } = useSistem();
   if (!pelangganAktif) return null;
 
-  // Langkah 2: hanya laporan milik pelanggan ini dari D3.
-  const milik = daftarLaporanPelanggan(st, pelangganAktif.id);
+  // Langkah 2: hanya laporan milik pelanggan ini.
+  const milik = laporanPelanggan(data.laporan, pelangganAktif.id);
 
   return (
     <>

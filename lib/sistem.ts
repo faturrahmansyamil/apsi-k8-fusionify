@@ -1,4 +1,5 @@
-// Logika sistem per Use Case. Setiap fungsi menyebut langkah tabel UC (Laporan 4 + revisi UC-01, UC-07..09) yang ditanganinya.
+// Logika use case untuk tes (penyimpanan memori).
+// Aplikasi yang berjalan menyimpan data lewat RPC Supabase (lib/klien.ts), bukan lewat modul ini.
 
 import { KUNCI, Penyimpanan, penyimpananTerganggu } from "./penyimpanan";
 import { buatGaram, cocokPassword, hashPassword } from "./sandi";
@@ -26,6 +27,8 @@ function idBerikut(prefix: string, daftar: { id?: string; nomorTiket?: string }[
 const isi = (s: string | undefined) => (s ?? "").trim();
 const rapiEmail = (s: string | undefined) => isi(s).toLowerCase();
 const POLA_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Angka saja, 8–15 digit, boleh diawali "+". Spasi dan huruf tidak diterima.
+const POLA_NOMOR = /^\+?\d{8,15}$/;
 
 // ---------- baca data store ----------
 export const bacaD1 = (st: Penyimpanan) => st.baca<Pendaftaran[]>(KUNCI.D1, []);
@@ -33,6 +36,13 @@ export const bacaD2 = (st: Penyimpanan) => st.baca<Pelanggan[]>(KUNCI.D2, []);
 export const bacaD3 = (st: Penyimpanan) => st.baca<LaporanKendala[]>(KUNCI.D3, []);
 export const bacaD4 = (st: Penyimpanan) => st.baca<Admin[]>(KUNCI.D4, []);
 export const bacaNotifikasi = (st: Penyimpanan) => st.baca<NotifikasiSimulasi[]>(KUNCI.NOTIFIKASI, []);
+
+/** Urutan tampilan, sama dengan yang dipakai halaman: terbaru di atas. */
+export const pendaftaranMenunggu = (daftar: Pendaftaran[]) =>
+  daftar.filter((p) => p.status === "Menunggu Verifikasi");
+export const laporanTerbaru = (daftar: LaporanKendala[]) => [...daftar].reverse();
+export const laporanPelanggan = (daftar: LaporanKendala[], idPelanggan: string) =>
+  laporanTerbaru(daftar).filter((l) => l.idPelanggan === idPelanggan);
 
 function kirimNotifikasi(st: Penyimpanan, idPendaftaran: string, tujuan: string, namaToko: string, judul: string, isiPesan: string) {
   const semua = bacaNotifikasi(st);
@@ -73,18 +83,27 @@ export function emailTerpakai(st: Penyimpanan, email: string): boolean {
 /**
  * Langkah 5: validasi kelengkapan. Kolom wajib: nama toko, kontak, email, password,
  * dan bot token Telegram ATAU nomor WhatsApp.
+ * Kontak (dan nomor WhatsApp bila diisi) harus 8–15 digit, boleh diawali "+".
+ * Password minimal 8 karakter. Aturan ini tidak dipakai saat login.
  */
 export function validasiPendaftaran(input: InputPendaftaran): Record<string, string> {
   const kolom: Record<string, string> = {};
   if (!isi(input.namaToko)) kolom.namaToko = "Nama toko wajib diisi.";
-  if (!isi(input.kontak)) kolom.kontak = "Kontak wajib diisi.";
+  const kontak = isi(input.kontak);
+  if (!kontak) kolom.kontak = "Kontak wajib diisi.";
+  else if (!POLA_NOMOR.test(kontak)) kolom.kontak = "Kontak hanya boleh angka (8-15 digit) dan boleh diawali +.";
   if (!isi(input.email)) kolom.email = "Email wajib diisi.";
   else if (!POLA_EMAIL.test(isi(input.email))) kolom.email = "Format email belum benar.";
   if (!input.password) kolom.password = "Password wajib diisi.";
-  if (!isi(input.botTokenTelegram) && !isi(input.nomorWhatsApp)) {
+  else if (input.password.length < 8) kolom.password = "Password minimal 8 karakter.";
+  const token = isi(input.botTokenTelegram);
+  const wa = isi(input.nomorWhatsApp);
+  if (!token && !wa) {
     const p = "Isi bot token Telegram atau nomor WhatsApp.";
     kolom.botTokenTelegram = p;
     kolom.nomorWhatsApp = p;
+  } else if (wa && !POLA_NOMOR.test(wa)) {
+    kolom.nomorWhatsApp = "Nomor WhatsApp hanya boleh angka (8-15 digit) dan boleh diawali +.";
   }
   return kolom;
 }
@@ -118,8 +137,7 @@ export async function daftarPelanggan(st: Penyimpanan, input: InputPendaftaran):
 
 // ---------- UC-02 Verifikasi Pendaftaran ----------
 /** Langkah 2: daftar pendaftaran baru dari D1. */
-export const daftarPendaftaranBaru = (st: Penyimpanan) =>
-  bacaD1(st).filter((p) => p.status === "Menunggu Verifikasi");
+export const daftarPendaftaranBaru = (st: Penyimpanan) => pendaftaranMenunggu(bacaD1(st));
 
 function ambilPendaftaranMenunggu(st: Penyimpanan, id: string) {
   const d1 = bacaD1(st);
@@ -228,7 +246,7 @@ export function kirimLaporan(st: Penyimpanan, idPelanggan: string, input: InputL
 export const PESAN_DASHBOARD_KOSONG = "Belum ada laporan kendala";
 
 /** Langkah 2: ambil semua tiket dari D3 (terbaru di atas). Kosong = alternatif 2a. */
-export const daftarLaporan = (st: Penyimpanan) => [...bacaD3(st)].reverse();
+export const daftarLaporan = (st: Penyimpanan) => laporanTerbaru(bacaD3(st));
 
 /** Langkah 4: detail satu tiket. */
 export const detailLaporan = (st: Penyimpanan, nomorTiket: string) =>
@@ -272,18 +290,18 @@ export function perbaruiStatus(
 // ---------- UC-07 Lihat Status Laporan ----------
 /** Langkah 2: hanya laporan milik pelanggan ini dari D3 (terbaru di atas). Kosong = alternatif 2a ("Belum ada laporan kendala"). */
 export const daftarLaporanPelanggan = (st: Penyimpanan, idPelanggan: string) =>
-  daftarLaporan(st).filter((l) => l.idPelanggan === idPelanggan);
+  laporanPelanggan(bacaD3(st), idPelanggan);
 
 // ---------- UC-08 Login Pelanggan dan UC-09 Login Owner/Admin ----------
 export const PESAN_LOGIN_GAGAL = "Email atau password salah";
 
-async function periksaLogin<T extends { email: string; hashPassword: string; garam: string }>(
+async function periksaLogin<T extends { email: string; hashPassword?: string; garam?: string }>(
   daftar: T[],
   email: string,
   password: string,
 ): Promise<T | null> {
   const akun = daftar.find((a) => a.email === rapiEmail(email));
-  if (!akun || !password) return null;
+  if (!akun || !password || !akun.hashPassword || !akun.garam) return null;
   return (await cocokPassword(password, akun.garam, akun.hashPassword)) ? akun : null;
 }
 

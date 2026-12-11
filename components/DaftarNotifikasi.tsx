@@ -1,14 +1,13 @@
 "use client";
 
 import { useSistem } from "@/lib/useSistem";
-import { bacaNotifikasi } from "@/lib/sistem";
 import { formatWaktu, JudulHalaman, Kosong } from "./UI";
 
 // Simulasi aliran keluar ke Pelanggan UMKM (UC-02). Bukan data store di DFD.
 // Pelanggan hanya melihat notifikasi miliknya; Owner/Admin melihat log semua pesan yang dikirim.
 export function DaftarNotifikasi({ peran }: { peran: "pelanggan" | "admin" }) {
-  const { st, pelangganAktif } = useSistem();
-  const semua = bacaNotifikasi(st);
+  const { data, pelangganAktif } = useSistem();
+  const semua = data.notifikasi;
   const tampil = peran === "admin" ? semua : semua.filter((n) => n.idPendaftaran === pelangganAktif?.idPendaftaran);
 
   return (

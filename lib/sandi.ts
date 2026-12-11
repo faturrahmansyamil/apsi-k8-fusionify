@@ -1,5 +1,5 @@
-// Hash password dengan PBKDF2 (Web Crypto, tersedia di browser dan Node).
-// Catatan: di draft ini data tetap di localStorage browser, jadi ini bukan keamanan server sungguhan.
+// Hash PBKDF2 untuk tes penyimpanan memori (Web Crypto, tersedia di browser dan Node).
+// Aplikasi yang berjalan tidak memakai fungsi ini: password di-hash di Postgres (pgcrypto, bcrypt).
 
 const ULANG = 100_000;
 

@@ -2,19 +2,20 @@
 
 import { useState } from "react";
 import { useSistem } from "@/lib/useSistem";
-import { bacaD1, daftarPendaftaranBaru, setujuiPendaftaran, tolakPendaftaran } from "@/lib/sistem";
+import { pendaftaranMenunggu } from "@/lib/sistem";
 import { formatWaktu, JudulHalaman, KepalaPanel, Kolom, Kosong, Lencana } from "@/components/UI";
 
 // UC-02 Verifikasi Pendaftaran
 export default function HalamanVerifikasi() {
-  const { st, segarkan } = useSistem();
+  const { data, setujuiPendaftaran, tolakPendaftaran } = useSistem();
   const [dipilih, setDipilih] = useState<string | null>(null);
   const [modeTolak, setModeTolak] = useState(false);
   const [alasan, setAlasan] = useState("");
   const [hasil, setHasil] = useState<{ ok: boolean; pesan: string } | null>(null);
+  const [proses, setProses] = useState(false);
 
-  const baru = daftarPendaftaranBaru(st); // langkah 2: baca D1
-  const riwayat = bacaD1(st).filter((p) => p.status !== "Menunggu Verifikasi").reverse();
+  const baru = pendaftaranMenunggu(data.pendaftaran); // langkah 2: baca pendaftaran
+  const riwayat = data.pendaftaran.filter((p) => p.status !== "Menunggu Verifikasi").reverse();
   const p = baru.find((x) => x.id === dipilih) ?? null;
 
   function pilih(id: string) {
@@ -24,20 +25,22 @@ export default function HalamanVerifikasi() {
     setHasil(null);
   }
 
-  function setujui() {
-    if (!p) return;
-    const h = setujuiPendaftaran(st, p.id); // langkah 4–5
+  async function setujui() {
+    if (!p || proses) return;
+    setProses(true);
+    const h = await setujuiPendaftaran(p.id); // langkah 4–5
+    setProses(false);
     setHasil(h);
     if (h.ok) setDipilih(null);
-    segarkan();
   }
 
-  function tolak() {
-    if (!p) return;
-    const h = tolakPendaftaran(st, p.id, alasan); // alur 4a
+  async function tolak() {
+    if (!p || proses) return;
+    setProses(true);
+    const h = await tolakPendaftaran(p.id, alasan); // alur 4a
+    setProses(false);
     setHasil(h);
     if (h.ok) { setDipilih(null); setModeTolak(false); setAlasan(""); }
-    segarkan();
   }
 
   return (
@@ -91,8 +94,8 @@ export default function HalamanVerifikasi() {
               </dl>
               {!modeTolak ? (
                 <div className="baris-aksi">
-                  <button type="button" className="tautan" onClick={() => setModeTolak(true)}>Tolak pendaftaran</button>
-                  <div className="kanan"><button type="button" className="btn" onClick={setujui}>Setujui pendaftaran</button></div>
+                  <button type="button" className="tautan" onClick={() => setModeTolak(true)} disabled={proses}>Tolak pendaftaran</button>
+                  <div className="kanan"><button type="button" className="btn" onClick={setujui} disabled={proses}>{proses ? "Menyimpan…" : "Setujui pendaftaran"}</button></div>
                 </div>
               ) : (
                 <>
@@ -103,7 +106,7 @@ export default function HalamanVerifikasi() {
                   <div className="baris-aksi">
                     <button type="button" className="tautan" onClick={() => setModeTolak(false)}>Batal</button>
                     <div className="kanan">
-                      <button type="button" className="btn bahaya" disabled={!alasan.trim()} onClick={tolak}>Kirim penolakan</button>
+                      <button type="button" className="btn bahaya" disabled={!alasan.trim() || proses} onClick={tolak}>{proses ? "Menyimpan…" : "Kirim penolakan"}</button>
                     </div>
                   </div>
                 </>

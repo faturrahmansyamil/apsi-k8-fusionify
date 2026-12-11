@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { useSistem } from "@/lib/useSistem";
-import { InputLaporan, KATEGORI_KENDALA, kirimLaporan } from "@/lib/sistem";
+import { InputLaporan, KATEGORI_KENDALA } from "@/lib/sistem";
 import { JudulHalaman, Kolom, Lencana } from "@/components/UI";
 import { LaporanKendala } from "@/lib/types";
 import { siapkanBukti } from "@/lib/bukti";
@@ -12,7 +12,7 @@ const KOSONG: InputLaporan = { kategori: "", deskripsi: "", bukti: "", buktiData
 
 // UC-04 Kirim Laporan Kendala
 export default function HalamanLaporan() {
-  const { st, pelangganAktif, segarkan } = useSistem();
+  const { pelangganAktif, kirimLaporan } = useSistem();
   const [form, setForm] = useState<InputLaporan>(KOSONG);
   const [kolom, setKolom] = useState<Record<string, string>>({});
   const [gagal, setGagal] = useState("");
@@ -20,6 +20,7 @@ export default function HalamanLaporan() {
   const [kunciFile, setKunciFile] = useState(0);
   const [infoBukti, setInfoBukti] = useState<{ ok: boolean; pesan: string } | null>(null);
   const [siapkanFile, setSiapkanFile] = useState(false);
+  const [proses, setProses] = useState(false);
 
   async function pilihFile(file: File | undefined) {
     if (!file) {
@@ -40,12 +41,14 @@ export default function HalamanLaporan() {
     setInfoBukti({ ok: true, pesan: `${h.nama} siap dilampirkan.` });
   }
 
-  function kirim(e: FormEvent) {
+  async function kirim(e: FormEvent) {
     e.preventDefault(); // langkah 4
-    if (!pelangganAktif || siapkanFile) return;
-    const h = kirimLaporan(st, pelangganAktif.id, form); // langkah 5–6
+    if (!pelangganAktif || siapkanFile || proses) return;
+    setProses(true);
+    const h = await kirimLaporan(form); // langkah 5–6
+    setProses(false);
     if (!h.ok) {
-      setKolom(h.kolom ?? {}); // alur 5a: tidak disimpan ke D3
+      setKolom(h.kolom ?? {}); // alur 5a: tidak disimpan
       setGagal(h.pesan);
       setBerhasil(null);
       return;
@@ -56,7 +59,6 @@ export default function HalamanLaporan() {
     setForm(KOSONG);
     setInfoBukti(null);
     setKunciFile((k) => k + 1);
-    segarkan();
   }
 
   return (
@@ -70,7 +72,11 @@ export default function HalamanLaporan() {
           <Link href="/pelanggan/riwayat">Pantau di Riwayat Laporan</Link>
         </div>
       )}
-      {gagal && <div className="note gagal" role="alert">{gagal}. Lengkapi kolom yang ditandai lalu kirim ulang.</div>}
+      {gagal && (
+        <div className="note gagal" role="alert">
+          {gagal}{Object.keys(kolom).length > 0 ? ". Lengkapi kolom yang ditandai lalu kirim ulang." : ""}
+        </div>
+      )}
 
       <form className="panel form" onSubmit={kirim} noValidate>
         <Kolom id="kategori" label="Kategori masalah" salah={kolom.kategori}>
@@ -97,7 +103,7 @@ export default function HalamanLaporan() {
         <div className="baris-aksi" style={{ marginTop: 4 }}>
           <span />
           <div className="kanan">
-            <button type="submit" className="btn" disabled={siapkanFile}>{siapkanFile ? "Menyiapkan bukti…" : gagal ? "Kirim ulang" : "Kirim laporan"}</button>
+            <button type="submit" className="btn" disabled={siapkanFile || proses}>{siapkanFile ? "Menyiapkan bukti…" : proses ? "Mengirim…" : gagal ? "Kirim ulang" : "Kirim laporan"}</button>
           </div>
         </div>
       </form>

@@ -2,18 +2,17 @@
 
 import { useEffect, useState } from "react";
 import { useSistem } from "@/lib/useSistem";
-import { daftarLaporan, detailLaporan, PESAN_DASHBOARD_KOSONG, perbaruiStatus } from "@/lib/sistem";
-import { bacaGangguan, simpanGangguan } from "@/lib/demo";
+import { laporanTerbaru, PESAN_DASHBOARD_KOSONG } from "@/lib/sistem";
 import { formatWaktu, JudulHalaman, KepalaPanel, Kolom, Kosong, Lencana } from "@/components/UI";
 import { SEMUA_STATUS_LAPORAN, StatusLaporan } from "@/lib/types";
 import { BuktiLaporan } from "@/components/BuktiLaporan";
 
 // UC-05 Lihat Dashboard Kendala + UC-06 Perbarui Status Laporan
 export default function HalamanDashboard() {
-  const { st } = useSistem();
+  const { data } = useSistem();
   const [dipilih, setDipilih] = useState<string | null>(null);
   const [saring, setSaring] = useState<StatusLaporan | "Semua">("Semua");
-  const semua = daftarLaporan(st); // UC-05 langkah 2: baca D3
+  const semua = laporanTerbaru(data.laporan); // UC-05 langkah 2: baca laporan
   const tampil = saring === "Semua" ? semua : semua.filter((l) => l.status === saring);
 
   // Kartu angka di beranda admin membuka halaman ini dengan ?status=... agar langsung tersaring.
@@ -85,22 +84,24 @@ export default function HalamanDashboard() {
 }
 
 function Detail({ nomorTiket }: { nomorTiket: string }) {
-  const { st, segarkan } = useSistem();
-  const l = detailLaporan(st, nomorTiket); // UC-05 langkah 4 / UC-06 langkah 2
+  const { data, perbaruiStatus, gangguan, setGangguan } = useSistem();
+  const l = data.laporan.find((item) => item.nomorTiket === nomorTiket); // UC-05 langkah 4 / UC-06 langkah 2
   const [status, setStatus] = useState<StatusLaporan>(l?.status ?? "Menunggu");
   const [catatan, setCatatan] = useState(l?.catatan ?? "");
   const [hasil, setHasil] = useState<{ ok: boolean; pesan: string } | null>(null);
-  const gangguan = bacaGangguan(st);
+  const [proses, setProses] = useState(false);
 
   if (!l) return <Kosong judul="Tiket tidak ditemukan" />;
 
-  function simpan() {
+  async function simpan() {
+    if (proses) return;
+    setProses(true);
     // UC-06 langkah 4–5, alur 5a bila gangguan koneksi
-    const h = perbaruiStatus(st, nomorTiket, status, catatan, { gangguanKoneksi: gangguan });
+    const h = await perbaruiStatus(nomorTiket, status, catatan, { gangguanKoneksi: gangguan });
     setHasil(h);
     // Simulasi hanya berlaku untuk satu kali simpan, supaya tidak ada yang terjebak gagal terus.
-    if (gangguan) simpanGangguan(st, false);
-    segarkan();
+    if (gangguan) setGangguan(false);
+    setProses(false);
   }
 
   return (
@@ -135,11 +136,11 @@ function Detail({ nomorTiket }: { nomorTiket: string }) {
       </div>
       <div className="baris-aksi">
         <label className="saklar">
-          <input type="checkbox" checked={gangguan} onChange={(e) => { simpanGangguan(st, e.target.checked); segarkan(); }} />
+          <input type="checkbox" checked={gangguan} onChange={(e) => setGangguan(e.target.checked)} />
           Simulasi gangguan koneksi (khusus pengujian)
         </label>
         <div className="kanan">
-          <button type="button" className="btn" onClick={simpan}>{hasil && !hasil.ok ? "Simpan ulang" : "Simpan pembaruan"}</button>
+          <button type="button" className="btn" onClick={simpan} disabled={proses}>{proses ? "Menyimpan…" : hasil && !hasil.ok ? "Simpan ulang" : "Simpan pembaruan"}</button>
         </div>
       </div>
     </>

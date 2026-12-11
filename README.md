@@ -8,7 +8,7 @@ Alur mengikuti tabel Use Case final di Laporan 4 (Activity Diagram) dan data sto
 ```
 npm install
 npm run dev      # buka http://localhost:3000
-npm test         # 31 tes logika (alur sukses + gagal, UC-01 s.d. UC-09)
+npm test         # tes logika use case dan klien Supabase (RPC di-mock)
 npm run build
 ```
 
@@ -16,7 +16,7 @@ npm run build
 
 https://faturrahmansyamil.github.io/apsi-k8-fusionify/
 
-Setiap push ke branch `main`, GitHub Actions (`.github/workflows/deploy.yml`) menjalankan tes, membangun versi statis (`out/`), lalu memasangnya ke GitHub Pages. Data tetap tersimpan di browser masing-masing pengunjung; data awal kosong (kecuali akun admin contoh), isi lewat form Daftar lalu verifikasi sebagai Owner/Admin.
+Setiap push ke branch `main`, GitHub Actions (`.github/workflows/deploy.yml`) menjalankan tes, membangun versi statis (`out/`), lalu memasangnya ke GitHub Pages. Data pendaftaran, pelanggan, laporan, dan notifikasi disimpan di Supabase (proyek yang sama dengan aplikasi lain, tabel khusus `apsi_`). Satu pendaftaran dari ponsel langsung terlihat di laptop admin. Sebelum versi ini dipakai, jalankan `supabase/migrations/20261211170500_apsi_init.sql` lalu `supabase/migrations/20261211172200_apsi_kosongkan_where.sql` di SQL Editor Supabase. Tidak perlu mengubah Auth atau pengaturan proyek.
 
 ## Peta Use Case → halaman → kode
 
@@ -34,12 +34,11 @@ Halaman dipisah per aktor (revisi asdos). Halaman publik dan pelanggan tidak pun
 | UC-08 Login Pelanggan | `/masuk` → `/pelanggan` | Pelanggan UMKM | `loginPelanggan` (cek ke D2) | 5a: "Email atau password salah" |
 | UC-09 Login Owner/Admin | `/admin/masuk` → `/admin` | Owner/Admin | `loginAdmin` (cek ke D4) | 5a: "Email atau password salah" |
 
-Data store (localStorage): `D1_data_pendaftaran`, `D2_data_pelanggan`, `D3_data_laporan_kendala`, `D4_data_admin`.
-Password tidak disimpan apa adanya: hanya hash PBKDF2 + garam (`lib/sandi.ts`).
+Data store (Supabase, schema `public`, hanya objek `apsi_`): pendaftaran, pelanggan, laporan, notifikasi, sesi, admin. Browser hanya memanggil fungsi RPC; RLS menyala dan tidak ada policy anon. Password di-hash di Postgres (`pgcrypto` `crypt` / `gen_salt('bf')`) dan tidak dikirim balik ke browser. Token sesi saja yang tinggal di browser.
 
 ## Akun Owner/Admin contoh (khusus demo)
 
-Akun admin "dibuat langsung di sistem" (bukan lewat UC-01). Di draft ini, saat D4 masih kosong, sistem otomatis membuat satu akun contoh dari `ADMIN_DEMO` di `lib/demo.ts`: email `admin@fusionify.test`, password `admin123`. Halaman login admin: `/admin/masuk`. Ganti sebelum dipakai sungguhan. Tombol "Kosongkan semua data" di beranda admin membuat ulang akun ini.
+Akun admin "dibuat langsung di sistem" (bukan lewat UC-01). Migration mengisi satu akun contoh yang sama dengan `ADMIN_DEMO` di `lib/demo.ts`: email `admin@fusionify.test`, password `admin123`. Halaman login admin: `/admin/masuk`. Tombol "Kosongkan semua data" di beranda admin menghapus data APSI di server lalu membuat ulang akun ini.
 
 ## Keputusan yang perlu dikonfirmasi kelompok
 
@@ -53,10 +52,10 @@ Akun admin "dibuat langsung di sistem" (bukan lewat UC-01). Di draft ini, saat D
 
 ## Yang masih simulasi (sebut di video demo)
 
-- Login sungguhan dengan email + password, tapi data dan sesi tersimpan di localStorage browser, belum di server. Siapa pun yang memegang browser itu bisa membuka datanya.
+- Login memakai akun aplikasi sendiri (bukan Supabase Auth). Password dicek di database.
 - Notifikasi ke pelanggan (UC-02) hanya dicatat di menu Notifikasi, belum dikirim ke WhatsApp/Telegram. Pelanggan hanya melihat notifikasinya sendiri; Owner/Admin melihat log semua pesan.
-- Bukti pendukung (UC-04): hanya nama file yang disimpan.
-- Gangguan koneksi (UC-06 5a): dipicu lewat centang di beranda admin atau di panel rincian dashboard.
+- Bukti pendukung (UC-04): nama file dan isi gambar/PDF kecil (gambar diperkecil, PDF maksimal 1 MB) tersimpan bersama laporan.
+- Gangguan koneksi (UC-06 5a): dipicu lewat centang di beranda admin atau di panel rincian dashboard. Centang itu hanya di browser penguji.
 
 ## Desain
 
@@ -75,10 +74,11 @@ app/admin/           halaman Owner/Admin (masuk, beranda, verifikasi, dashboard,
 app/fonts/           huruf FUSIONIFY UI
 aset/                wordmark dan segel FUSIONIFY
 components/          kerangka per aktor, halaman masuk, komponen UI
-lib/types.ts         struktur D1, D2, D3, D4
-lib/sistem.ts        logika UC-01 s.d. UC-09
-lib/sandi.ts         hash password
+lib/types.ts         struktur pendaftaran, pelanggan, laporan, admin, notifikasi
+lib/sistem.ts        logika UC untuk tes memori, plus validasi formulir
+lib/klien.ts         panggilan RPC Supabase yang dipakai aplikasi
+lib/supabase.ts      URL, kunci publishable, dan klien browser
 lib/panduan.ts       materi UC-03 (statis, tanpa data store)
-lib/demo.ts          sesi login, akun admin contoh, kosongkan data, saklar gangguan
-tests/               tes alur sukses dan gagal
+supabase/migrations  SQL yang dijalankan manual di Supabase
+tests/               tes alur use case dan klien (RPC di-mock)
 ```

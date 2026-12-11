@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useRef, useState } from "react";
 import { useSistem } from "@/lib/useSistem";
-import { daftarPelanggan, InputPendaftaran } from "@/lib/sistem";
+import { InputPendaftaran } from "@/lib/sistem";
 import { JudulHalaman, Kolom, Lencana } from "@/components/UI";
 import { Pendaftaran } from "@/lib/types";
 
@@ -11,7 +11,7 @@ const KOSONG: InputPendaftaran = { namaToko: "", kontak: "", email: "", password
 
 // UC-01 Daftar Pelanggan (revisi: langkah 3 ditambah email dan password)
 export default function HalamanDaftar() {
-  const { siap, st, segarkan } = useSistem();
+  const { siap, daftarPelanggan } = useSistem();
   const [form, setForm] = useState<InputPendaftaran>(KOSONG);
   const [kolom, setKolom] = useState<Record<string, string>>({});
   const [gagal, setGagal] = useState("");
@@ -33,7 +33,7 @@ export default function HalamanDaftar() {
     if (sedangKirim.current) return;
     sedangKirim.current = true;
     setProses(true);
-    const h = await daftarPelanggan(st, form); // langkah 5 (validasi) dan 6 (simpan ke D1)
+    const h = await daftarPelanggan(form); // langkah 5 (validasi) dan 6 (simpan)
     sedangKirim.current = false;
     setProses(false);
     if (!h.ok) {
@@ -46,7 +46,6 @@ export default function HalamanDaftar() {
     setGagal("");
     setBerhasil({ pesan: h.pesan, data: h.data });
     setForm(KOSONG);
-    segarkan();
   }
 
   if (!siap) return <p className="kecil">Memuat…</p>;
@@ -67,7 +66,11 @@ export default function HalamanDaftar() {
           <br />Setelah terverifikasi, masuk memakai email dan password yang Anda daftarkan.
         </div>
       )}
-      {gagal && <div className="note gagal" role="alert">{gagal}. Lengkapi kolom yang ditandai lalu kirim ulang.</div>}
+      {gagal && (
+        <div className="note gagal" role="alert">
+          {gagal}{Object.keys(kolom).length > 0 ? ". Lengkapi kolom yang ditandai lalu kirim ulang." : ""}
+        </div>
+      )}
 
       <form className="panel" onSubmit={kirim} noValidate>
         <div className="form-grid">
@@ -81,7 +84,7 @@ export default function HalamanDaftar() {
         <div className="baris-aksi">
           <span className="kecil">Sudah punya akun? <Link href="/masuk">Masuk</Link></span>
           <div className="kanan">
-            <button type="submit" className="btn" disabled={proses}>{gagal ? "Kirim ulang" : "Kirim pendaftaran"}</button>
+            <button type="submit" className="btn" disabled={proses}>{proses ? "Mengirim…" : gagal ? "Kirim ulang" : "Kirim pendaftaran"}</button>
           </div>
         </div>
       </form>
