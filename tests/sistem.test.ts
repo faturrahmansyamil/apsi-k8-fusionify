@@ -13,7 +13,7 @@ import { ambilMateri, PESAN_MATERI_GAGAL } from "@/lib/panduan";
 let st: Penyimpanan;
 beforeEach(() => { st = penyimpananMemori(); });
 
-const lengkap = { namaToko: "Toko A", kontak: "0812", email: "toko.a@contoh.test", password: "rahasia-uji-1", botTokenTelegram: "123:abc", nomorWhatsApp: "" };
+const lengkap = { namaToko: "Toko A", kontak: "081234567890", email: "toko.a@contoh.test", password: "rahasia-uji-1", botTokenTelegram: "123:abc", nomorWhatsApp: "" };
 
 async function pelangganAktif(data = lengkap) {
   const r = await await daftarPelanggan(st, data);
@@ -32,8 +32,50 @@ describe("UC-01 Daftar Pelanggan", () => {
   });
 
   it("nomor WhatsApp saja (tanpa bot token) juga dianggap lengkap", async () => {
-    const h = await daftarPelanggan(st, { ...lengkap, botTokenTelegram: "", nomorWhatsApp: "0899" });
+    const h = await daftarPelanggan(st, { ...lengkap, botTokenTelegram: "", nomorWhatsApp: "089912345678" });
     expect(h.ok).toBe(true);
+  });
+
+  it("kontak dan nomor WhatsApp menolak huruf dan panjang di luar 8-15 digit", async () => {
+    const huruf = await daftarPelanggan(st, { ...lengkap, kontak: "abcd" });
+    expect(huruf.ok).toBe(false);
+    if (huruf.ok) return;
+    expect(huruf.kolom?.kontak).toBe("Kontak hanya boleh angka (8-15 digit) dan boleh diawali +.");
+    expect(huruf.pesan).toBe(PESAN_DAFTAR_GAGAL);
+    expect(bacaD1(st)).toHaveLength(0);
+
+    const waHuruf = await daftarPelanggan(st, { ...lengkap, nomorWhatsApp: "abcd" });
+    expect(waHuruf.ok).toBe(false);
+    if (waHuruf.ok) return;
+    expect(waHuruf.kolom?.nomorWhatsApp).toBe("Nomor WhatsApp hanya boleh angka (8-15 digit) dan boleh diawali +.");
+    expect(waHuruf.kolom?.botTokenTelegram).toBeUndefined();
+    expect(bacaD1(st)).toHaveLength(0);
+
+    expect((await daftarPelanggan(st, { ...lengkap, kontak: "0812345" })).ok).toBe(false);
+    expect((await daftarPelanggan(st, { ...lengkap, kontak: "0812345678901234" })).ok).toBe(false);
+    expect((await daftarPelanggan(st, { ...lengkap, kontak: "+1234567" })).ok).toBe(false);
+    expect((await daftarPelanggan(st, { ...lengkap, kontak: "0812-345678" })).ok).toBe(false);
+    expect(bacaD1(st)).toHaveLength(0);
+
+    expect((await daftarPelanggan(st, { ...lengkap, kontak: "12345678" })).ok).toBe(true);
+    expect((await daftarPelanggan(st, { ...lengkap, email: "batas@contoh.test", kontak: "+6281234567890" })).ok).toBe(true);
+    expect((await daftarPelanggan(st, { ...lengkap, email: "panjang@contoh.test", kontak: " 081234567890123 " })).ok).toBe(true);
+  });
+
+  it("nomor WhatsApp tetap opsional bila token Telegram diisi", async () => {
+    expect((await daftarPelanggan(st, { ...lengkap, nomorWhatsApp: "" })).ok).toBe(true);
+    expect((await daftarPelanggan(st, { ...lengkap, email: "wa@contoh.test", nomorWhatsApp: "+628111111111" })).ok).toBe(true);
+    const kosong = await daftarPelanggan(st, { ...lengkap, email: "kosong@contoh.test", botTokenTelegram: "", nomorWhatsApp: "" });
+    expect(kosong.ok).toBe(false);
+    if (kosong.ok) return;
+    expect(kosong.kolom?.nomorWhatsApp).toBe("Isi bot token Telegram atau nomor WhatsApp.");
+
+    const hurufTanpaToken = await daftarPelanggan(st, { ...lengkap, email: "format@contoh.test", botTokenTelegram: "", nomorWhatsApp: "abcd" });
+    expect(hurufTanpaToken.ok).toBe(false);
+    if (hurufTanpaToken.ok) return;
+    expect(hurufTanpaToken.kolom?.nomorWhatsApp).toBe("Nomor WhatsApp hanya boleh angka (8-15 digit) dan boleh diawali +.");
+    expect(hurufTanpaToken.kolom?.botTokenTelegram).toBeUndefined();
+    expect(bacaD1(st)).toHaveLength(2);
   });
 
   it("5a: kolom wajib kosong, data tidak masuk D1 dan kolom ditandai", async () => {
@@ -184,6 +226,15 @@ describe("UC-01 revisi: email dan password", () => {
     expect(h.ok).toBe(false);
     if (h.ok) return;
     expect(h.kolom?.email).toBeTruthy();
+  });
+  it("password kurang dari 8 karakter ditolak dan tidak masuk D1", async () => {
+    const h = await daftarPelanggan(st, { ...lengkap, password: "a" });
+    expect(h.ok).toBe(false);
+    if (h.ok) return;
+    expect(h.kolom?.password).toBe("Password minimal 8 karakter.");
+    expect(bacaD1(st)).toHaveLength(0);
+    expect((await daftarPelanggan(st, { ...lengkap, password: "1234567" })).ok).toBe(false);
+    expect((await daftarPelanggan(st, { ...lengkap, password: "12345678" })).ok).toBe(true);
   });
   it("email yang sudah dipakai ditolak, kecuali pendaftaran lama ditolak", async () => {
     const r = await daftarPelanggan(st, lengkap);

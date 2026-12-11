@@ -8,7 +8,7 @@ Alur mengikuti tabel Use Case final di Laporan 4 (Activity Diagram) dan data sto
 ```
 npm install
 npm run dev      # buka http://localhost:3000
-npm test         # 31 tes logika (alur sukses + gagal, UC-01 s.d. UC-09)
+npm test         # 35 tes logika (alur sukses + gagal, UC-01 s.d. UC-09)
 npm run build
 ```
 

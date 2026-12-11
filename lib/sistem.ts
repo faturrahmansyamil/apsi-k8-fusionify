@@ -26,6 +26,8 @@ function idBerikut(prefix: string, daftar: { id?: string; nomorTiket?: string }[
 const isi = (s: string | undefined) => (s ?? "").trim();
 const rapiEmail = (s: string | undefined) => isi(s).toLowerCase();
 const POLA_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Angka saja, 8–15 digit, boleh diawali "+". Spasi dan huruf tidak diterima.
+const POLA_NOMOR = /^\+?\d{8,15}$/;
 
 // ---------- baca data store ----------
 export const bacaD1 = (st: Penyimpanan) => st.baca<Pendaftaran[]>(KUNCI.D1, []);
@@ -73,18 +75,27 @@ export function emailTerpakai(st: Penyimpanan, email: string): boolean {
 /**
  * Langkah 5: validasi kelengkapan. Kolom wajib: nama toko, kontak, email, password,
  * dan bot token Telegram ATAU nomor WhatsApp.
+ * Kontak (dan nomor WhatsApp bila diisi) harus 8–15 digit, boleh diawali "+".
+ * Password minimal 8 karakter. Aturan ini tidak dipakai saat login.
  */
 export function validasiPendaftaran(input: InputPendaftaran): Record<string, string> {
   const kolom: Record<string, string> = {};
   if (!isi(input.namaToko)) kolom.namaToko = "Nama toko wajib diisi.";
-  if (!isi(input.kontak)) kolom.kontak = "Kontak wajib diisi.";
+  const kontak = isi(input.kontak);
+  if (!kontak) kolom.kontak = "Kontak wajib diisi.";
+  else if (!POLA_NOMOR.test(kontak)) kolom.kontak = "Kontak hanya boleh angka (8-15 digit) dan boleh diawali +.";
   if (!isi(input.email)) kolom.email = "Email wajib diisi.";
   else if (!POLA_EMAIL.test(isi(input.email))) kolom.email = "Format email belum benar.";
   if (!input.password) kolom.password = "Password wajib diisi.";
-  if (!isi(input.botTokenTelegram) && !isi(input.nomorWhatsApp)) {
+  else if (input.password.length < 8) kolom.password = "Password minimal 8 karakter.";
+  const token = isi(input.botTokenTelegram);
+  const wa = isi(input.nomorWhatsApp);
+  if (!token && !wa) {
     const p = "Isi bot token Telegram atau nomor WhatsApp.";
     kolom.botTokenTelegram = p;
     kolom.nomorWhatsApp = p;
+  } else if (wa && !POLA_NOMOR.test(wa)) {
+    kolom.nomorWhatsApp = "Nomor WhatsApp hanya boleh angka (8-15 digit) dan boleh diawali +.";
   }
   return kolom;
 }
