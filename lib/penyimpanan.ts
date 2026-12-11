@@ -1,4 +1,5 @@
-// Lapisan penyimpanan. Di browser pakai localStorage, di tes pakai memori.
+// Penyimpanan memori untuk tes logika use case.
+// Data aplikasi yang berjalan tidak lagi ditulis ke localStorage; lihat lib/klien.ts.
 
 export const KUNCI = {
   D1: "D1_data_pendaftaran",
@@ -6,38 +7,12 @@ export const KUNCI = {
   D3: "D3_data_laporan_kendala",
   D4: "D4_data_admin",
   NOTIFIKASI: "simulasi_notifikasi",
-  SESI: "simulasi_sesi",
-  GANGGUAN: "simulasi_gangguan_koneksi",
 } as const;
 
 export interface Penyimpanan {
   baca<T>(kunci: string, awal: T): T;
   tulis(kunci: string, nilai: unknown): void;
   hapus(kunci: string): void;
-}
-
-export function penyimpananBrowser(): Penyimpanan {
-  return {
-    baca(kunci, awal) {
-      try {
-        const mentah = window.localStorage.getItem(kunci);
-        return mentah === null ? awal : JSON.parse(mentah);
-      } catch {
-        return awal;
-      }
-    },
-    tulis(kunci, nilai) {
-      // Sengaja tidak di-try/catch: kegagalan tulis harus sampai ke pemanggil (UC-06 5a).
-      window.localStorage.setItem(kunci, JSON.stringify(nilai));
-    },
-    hapus(kunci) {
-      try {
-        window.localStorage.removeItem(kunci);
-      } catch {
-        /* abaikan */
-      }
-    },
-  };
 }
 
 export function penyimpananMemori(): Penyimpanan {

@@ -4,12 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useSistem } from "@/lib/useSistem";
-import { loginPelanggan } from "@/lib/sistem";
 import { HalamanMasuk, TautanBeranda } from "@/components/HalamanMasuk";
 
 // UC-08 Login Pelanggan. Data login diperiksa ke D2 Data Pelanggan.
 export default function MasukPelanggan() {
-  const { siap, st, pelangganAktif, setSesi } = useSistem();
+  const { siap, pelangganAktif, loginPelanggan } = useSistem();
   const router = useRouter();
 
   useEffect(() => {
@@ -25,11 +24,8 @@ export default function MasukPelanggan() {
       atasKiri={<TautanBeranda />}
       tautanKiri={<span className="kecil">Belum punya akun? <Link href="/daftar">Daftar</Link></span>}
       onMasuk={async (email, password) => {
-        const h = await loginPelanggan(st, email, password);
-        if (h.ok) {
-          setSesi({ peran: "pelanggan", idPelanggan: h.data.id });
-          router.push("/pelanggan"); // langkah 6: beranda pelanggan
-        }
+        const h = await loginPelanggan(email, password);
+        if (h.ok) router.push("/pelanggan"); // langkah 6: beranda pelanggan
         return h;
       }}
     />

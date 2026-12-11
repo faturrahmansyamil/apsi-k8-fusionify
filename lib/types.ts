@@ -6,11 +6,16 @@ export type StatusLaporan = "Menunggu" | "Diproses" | "Selesai";
 
 export const SEMUA_STATUS_LAPORAN: StatusLaporan[] = ["Menunggu", "Diproses", "Selesai"];
 
-/** Password tidak pernah disimpan apa adanya: hanya hasil hash (PBKDF2) dan garamnya. */
+/**
+ * Password tidak pernah disimpan apa adanya.
+ * Di tes (penyimpanan memori) yang tersimpan hash PBKDF2 dan garam.
+ * Di aplikasi, hash bcrypt dibuat di Postgres dan tidak dikirim ke browser,
+ * jadi kedua kolom ini kosong pada data yang datang dari server.
+ */
 export interface DataLogin {
   email: string;
-  hashPassword: string;
-  garam: string;
+  hashPassword?: string;
+  garam?: string;
 }
 
 /** D1 – Data Pendaftaran */

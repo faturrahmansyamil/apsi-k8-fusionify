@@ -4,25 +4,31 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useSistem } from "@/lib/useSistem";
-import { bacaD2, daftarLaporan, daftarPendaftaranBaru } from "@/lib/sistem";
-import { bacaGangguan, kosongkanSemua, simpanGangguan } from "@/lib/demo";
+import { laporanTerbaru, pendaftaranMenunggu } from "@/lib/sistem";
 import { formatWaktu, JudulHalaman, KepalaPanel, Kosong, Lencana } from "@/components/UI";
 
 // Beranda Owner/Admin (UC-09 langkah 6). Ringkasan D1, D2, D3 untuk pengelola.
 export default function BerandaAdmin() {
-  const { st, adminAktif, segarkan, setSesi } = useSistem();
+  const { data, adminAktif, gangguan, setGangguan, kosongkanSemua, keluar } = useSistem();
   const router = useRouter();
   const [yakinKosongkan, setYakinKosongkan] = useState(false);
+  const [galat, setGalat] = useState("");
+  const [proses, setProses] = useState(false);
   if (!adminAktif) return null;
 
-  const baru = daftarPendaftaranBaru(st);
-  const laporan = daftarLaporan(st);
+  const baru = pendaftaranMenunggu(data.pendaftaran);
+  const laporan = laporanTerbaru(data.laporan);
   const jumlah = (s: string) => laporan.filter((l) => l.status === s).length;
-  const gangguan = bacaGangguan(st);
 
   async function kosongkan() {
-    await kosongkanSemua(st);
-    setSesi(null);
+    setProses(true);
+    const h = await kosongkanSemua();
+    setProses(false);
+    if (!h.ok) {
+      setGalat(h.pesan);
+      return;
+    }
+    keluar();
     router.push("/admin/masuk");
   }
 
@@ -36,7 +42,7 @@ export default function BerandaAdmin() {
 
       <section className="kpis" aria-label="Ringkasan">
         <Link className="kpi biru" href="/admin/verifikasi"><span className="lab">Menunggu verifikasi</span><span className="v">{baru.length}</span></Link>
-        <Link className="kpi" href="/admin/verifikasi#riwayat"><span className="lab">Pelanggan aktif</span><span className="v">{bacaD2(st).length}</span></Link>
+        <Link className="kpi" href="/admin/verifikasi#riwayat"><span className="lab">Pelanggan aktif</span><span className="v">{data.pelanggan.length}</span></Link>
         <Link className="kpi" href="/admin/dashboard?status=Menunggu"><span className="lab">Laporan menunggu</span><span className="v">{jumlah("Menunggu")}</span></Link>
         <Link className="kpi" href="/admin/dashboard?status=Diproses"><span className="lab">Laporan diproses</span><span className="v">{jumlah("Diproses")}</span></Link>
       </section>
@@ -83,7 +89,7 @@ export default function BerandaAdmin() {
             yakinKosongkan ? (
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 <button type="button" className="btn ghost sm" onClick={() => setYakinKosongkan(false)}>Batal</button>
-                <button type="button" className="btn bahaya sm" onClick={kosongkan}>Ya, hapus semua data</button>
+                <button type="button" className="btn bahaya sm" onClick={kosongkan} disabled={proses}>{proses ? "Menghapus…" : "Ya, hapus semua data"}</button>
               </div>
             ) : (
               <button type="button" className="btn bahaya sm" onClick={() => setYakinKosongkan(true)}>Kosongkan semua data</button>
@@ -91,11 +97,12 @@ export default function BerandaAdmin() {
           } />
         {yakinKosongkan && (
           <div className="note warn" style={{ marginBottom: 14 }}>
-            Semua pendaftaran, pelanggan, laporan, notifikasi, dan sesi di browser ini akan dihapus dan tidak bisa dikembalikan. Akun admin contoh dibuat ulang.
+            Semua pendaftaran, pelanggan, laporan, dan notifikasi di server akan dihapus dan tidak bisa dikembalikan. Akun admin contoh dibuat ulang.
           </div>
         )}
+        {galat && <div className="note gagal" role="alert" style={{ marginBottom: 14 }}>{galat}</div>}
         <label className="saklar">
-          <input type="checkbox" checked={gangguan} onChange={(e) => { simpanGangguan(st, e.target.checked); segarkan(); }} />
+          <input type="checkbox" checked={gangguan} onChange={(e) => setGangguan(e.target.checked)} />
           Simulasi gangguan koneksi saat menyimpan status laporan (khusus pengujian, mati sendiri setelah satu kali dipakai)
         </label>
       </section>

@@ -2,15 +2,15 @@
 
 import Link from "next/link";
 import { useSistem } from "@/lib/useSistem";
-import { daftarLaporanPelanggan } from "@/lib/sistem";
+import { laporanPelanggan } from "@/lib/sistem";
 import { formatWaktu, JudulHalaman, KepalaPanel, Kosong, Lencana } from "@/components/UI";
 
 // Beranda pelanggan (UC-08 langkah 6). Hanya menampilkan data milik pelanggan yang masuk.
 export default function BerandaPelanggan() {
-  const { st, pelangganAktif } = useSistem();
+  const { data, pelangganAktif } = useSistem();
   if (!pelangganAktif) return null;
 
-  const milik = daftarLaporanPelanggan(st, pelangganAktif.id);
+  const milik = laporanPelanggan(data.laporan, pelangganAktif.id);
   const jumlah = (s: string) => milik.filter((l) => l.status === s).length;
 
   return (

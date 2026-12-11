@@ -1,5 +1,5 @@
-// Menyiapkan file bukti pendukung (UC-04) agar bisa disimpan bersama laporan di D3.
-// Gambar diperkecil dulu supaya muat di penyimpanan browser; PDF hanya diterima bila kecil.
+// Menyiapkan file bukti pendukung (UC-04) agar bisa disimpan bersama laporan.
+// Gambar diperkecil dulu; PDF hanya diterima bila kecil (maksimal 1 MB).
 
 export const SISI_MAKS_GAMBAR = 1280;
 export const UKURAN_MAKS_PDF = 1024 * 1024; // 1 MB

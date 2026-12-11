@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ReactNode, useEffect, useState } from "react";
 import { useSistem } from "@/lib/useSistem";
-import { bacaD3, daftarLaporanPelanggan, daftarPendaftaranBaru } from "@/lib/sistem";
+import { laporanPelanggan, pendaftaranMenunggu } from "@/lib/sistem";
 import { Ikon } from "./Ikon";
 import { Logo } from "./Logo";
 import { TombolTema } from "./TombolTema";
@@ -70,7 +70,7 @@ function KerangkaPublik({ children }: { children: ReactNode }) {
 }
 
 function KerangkaAplikasi({ peran, path, children }: { peran: Peran; path: string; children: ReactNode }) {
-  const { siap, st, pelangganAktif, adminAktif, setSesi, versi } = useSistem();
+  const { siap, galatMuat, data, pelangganAktif, adminAktif, keluar, segarkan } = useSistem();
   const router = useRouter();
   const [laciBuka, setLaciBuka] = useState(false);
   useEffect(() => setLaciBuka(false), [path]);
@@ -78,6 +78,16 @@ function KerangkaAplikasi({ peran, path, children }: { peran: Peran; path: strin
   if (!siap) return <p className="kecil" style={{ padding: 24 }}>Memuat…</p>;
 
   const masuk = peran === "admin" ? !!adminAktif : !!pelangganAktif;
+  if (!masuk && galatMuat) {
+    return (
+      <div className="publik">
+        <main className="isi-publik form-sempit">
+          <div className="note gagal" role="alert">{galatMuat}</div>
+          <div><button type="button" className="btn" onClick={() => void segarkan()}>Coba lagi</button></div>
+        </main>
+      </div>
+    );
+  }
   if (!masuk) {
     // Halaman aktor hanya bisa dibuka setelah login (UC-08 / UC-09).
     return (
@@ -94,21 +104,19 @@ function KerangkaAplikasi({ peran, path, children }: { peran: Peran; path: strin
     );
   }
 
-  // Angka kecil di menu (dibaca ulang tiap data berubah lewat "versi").
-  void versi;
   const hitung: Record<string, number> =
     peran === "admin"
       ? {
-          "/admin/verifikasi": daftarPendaftaranBaru(st).length,
-          "/admin/dashboard": bacaD3(st).filter((l) => l.status === "Menunggu").length,
+          "/admin/verifikasi": pendaftaranMenunggu(data.pendaftaran).length,
+          "/admin/dashboard": data.laporan.filter((l) => l.status === "Menunggu").length,
         }
-      : { "/pelanggan/riwayat": pelangganAktif ? daftarLaporanPelanggan(st, pelangganAktif.id).filter((l) => l.status !== "Selesai").length : 0 };
+      : { "/pelanggan/riwayat": pelangganAktif ? laporanPelanggan(data.laporan, pelangganAktif.id).filter((l) => l.status !== "Selesai").length : 0 };
 
   const nama = peran === "admin" ? adminAktif?.nama : pelangganAktif?.namaToko;
   const email = peran === "admin" ? adminAktif?.email : pelangganAktif?.email;
 
-  function keluar() {
-    setSesi(null);
+  function keluarAkun() {
+    void keluar();
     router.push(peran === "admin" ? "/admin/masuk" : "/");
   }
 
@@ -134,7 +142,7 @@ function KerangkaAplikasi({ peran, path, children }: { peran: Peran; path: strin
             <b>{nama}</b>
             <small>{email}</small>
           </div>
-          <button type="button" className="btn ghost sm blok" onClick={keluar}>
+          <button type="button" className="btn ghost sm blok" onClick={keluarAkun}>
             <Ikon nama="keluar" /> Keluar
           </button>
         </div>
@@ -149,7 +157,10 @@ function KerangkaAplikasi({ peran, path, children }: { peran: Peran; path: strin
           <span className="spacer" />
           <TombolTema />
         </div>
-        <main className="app-body">{children}</main>
+        <main className="app-body">
+          {galatMuat && <div className="note gagal" role="alert" style={{ marginBottom: 16 }}>{galatMuat}</div>}
+          {children}
+        </main>
       </div>
     </div>
   );
