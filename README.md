@@ -16,7 +16,7 @@ npm run build
 
 https://faturrahmansyamil.github.io/apsi-k8-fusionify/
 
-Setiap push ke branch `main`, GitHub Actions (`.github/workflows/deploy.yml`) menjalankan tes, membangun versi statis (`out/`), lalu memasangnya ke GitHub Pages. Data pendaftaran, pelanggan, laporan, dan notifikasi disimpan di Supabase (proyek yang sama dengan aplikasi lain, tabel khusus `apsi_`). Satu pendaftaran dari ponsel langsung terlihat di laptop admin. Sebelum versi ini dipakai, jalankan `supabase/migrations/20261211170500_apsi_init.sql` di SQL Editor Supabase. Tidak perlu mengubah Auth atau pengaturan proyek.
+Setiap push ke branch `main`, GitHub Actions (`.github/workflows/deploy.yml`) menjalankan tes, membangun versi statis (`out/`), lalu memasangnya ke GitHub Pages. Data pendaftaran, pelanggan, laporan, dan notifikasi disimpan di Supabase (proyek yang sama dengan aplikasi lain, tabel khusus `apsi_`). Satu pendaftaran dari ponsel langsung terlihat di laptop admin. Sebelum versi ini dipakai, jalankan `supabase/migrations/20261211170500_apsi_init.sql` lalu `supabase/migrations/20261211172200_apsi_kosongkan_where.sql` di SQL Editor Supabase. Tidak perlu mengubah Auth atau pengaturan proyek.
 
 ## Peta Use Case → halaman → kode
 
